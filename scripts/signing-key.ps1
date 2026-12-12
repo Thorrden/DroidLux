@@ -44,7 +44,7 @@ $envBox = New-Object Windows.Forms.CheckBox -Property @{
 }
 $form.Controls.Add($envBox); $y += 36
 
-$create = New-Object Windows.Forms.Button -Property @{ Left = 20; Top = $y; Width = 160; Height = 34; Text = 'Create key' }
+$create = New-Object Windows.Forms.Button -Property @{ Left = 20; Top = $y; Width = 160; Height = 34; Text = 'Create or open key' }
 $form.Controls.Add($create)
 $status = New-Object Windows.Forms.Label -Property @{ Left = 190; Top = ($y + 6); Width = 330; Height = 40 }
 $form.Controls.Add($status); $y += 48
@@ -74,15 +74,21 @@ $create.Add_Click({
     if (-not $keytool) { $status.Text = 'keytool was not found. Install a JDK or Android Studio.'; return }
     New-Item -ItemType Directory -Force -Path $dir.Text | Out-Null
     $file = Join-Path $dir.Text 'droidlux-release.jks'
-    if (Test-Path $file) { $status.Text = "A key already exists at $file. It was not replaced."; return }
-
     # The password goes through an environment variable so it never shows in the process list.
     $env:DL_SIGN_PW = $pw1.Text
-    $dname = 'CN=' + ($name.Text -replace '[,=+<>#;"\\]', ' ')
-    $out = & $keytool -genkeypair -keystore $file -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 `
-        -alias $alias.Text.Trim() -dname $dname -storepass:env DL_SIGN_PW -keypass:env DL_SIGN_PW 2>&1
-    Remove-Item Env:DL_SIGN_PW
-    if (-not (Test-Path $file)) { $status.Text = "keytool failed: $out"; return }
+    if (Test-Path $file) {
+        # Existing key: never replace it, only check the password and alias so its values can be copied.
+        $out = & $keytool -list -keystore $file -alias $alias.Text.Trim() -storepass:env DL_SIGN_PW 2>&1
+        $ok = $LASTEXITCODE -eq 0
+        Remove-Item Env:DL_SIGN_PW
+        if (-not $ok) { $status.Text = 'A key exists here, but the password or alias does not match it.'; return }
+    } else {
+        $dname = 'CN=' + ($name.Text -replace '[,=+<>#;"\\]', ' ')
+        $out = & $keytool -genkeypair -keystore $file -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 `
+            -alias $alias.Text.Trim() -dname $dname -storepass:env DL_SIGN_PW -keypass:env DL_SIGN_PW 2>&1
+        Remove-Item Env:DL_SIGN_PW
+        if (-not (Test-Path $file)) { $status.Text = "keytool failed: $out"; return }
+    }
 
     $state.b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file))
     if ($envBox.Checked) {
@@ -96,7 +102,7 @@ $create.Add_Click({
     $create.Enabled = $false
     $copyRow.Visible = $true
     [Windows.Forms.MessageBox]::Show(
-        "Key saved to:`n$file`n`nBack up this file and the password now. If either is lost, you cannot publish updates under the same signature.`n`nOn GitHub, add these repository secrets (the password is used for both):`nDROIDLUX_KEYSTORE_BASE64, DROIDLUX_KEYSTORE_PASSWORD, DROIDLUX_KEY_ALIAS, DROIDLUX_KEY_PASSWORD",
+        "Key ready at:`n$file`n`nBack up this file and the password now. If either is lost, you cannot publish updates under the same signature.`n`nOn GitHub, add these repository secrets (the password is used for both):`nDROIDLUX_KEYSTORE_BASE64, DROIDLUX_KEYSTORE_PASSWORD, DROIDLUX_KEY_ALIAS, DROIDLUX_KEY_PASSWORD",
         'Key created') | Out-Null
 })
 
