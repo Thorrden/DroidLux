@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+# Fetched by scripts/fetch_proot.py (GPL-2.0 binaries, built by Termux)
+app/src/main/jniLibs/
+# Signing keys: never commit
+*.jks
+*.keystore

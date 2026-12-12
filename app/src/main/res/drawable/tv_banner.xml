@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV launcher banner (320x180): the app icon on its gradient. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_bg_blue" />
+    <item android:drawable="@drawable/ic_launcher_art_blue" android:gravity="center"
+        android:width="180dp" android:height="180dp" />
+</layer-list>

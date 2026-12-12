@@ -1,0 +1,1196 @@
+[
+  {
+    "id": "xfce",
+    "name": "XFCE desktop",
+    "category": "Desktop",
+    "description": "Full Linux desktop, opens fullscreen inside DroidLux.",
+    "website": "https://xfce.org",
+    "source": "https://gitlab.xfce.org/xfce",
+    "license": "GPL-2.0",
+    "sizeMb": 800,
+    "minRamMb": 1536,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "Viewed through a built-in VNC viewer on 127.0.0.1. Touch, trackpad, keyboard and mouse all work.",
+    "install": {
+      "apt": "apt-get install -y xfce4 xfce4-terminal tigervnc-standalone-server tigervnc-tools novnc websockify dbus-x11 fonts-dejavu",
+      "apk": "apk add xfce4 xfce4-terminal tigervnc novnc websockify dbus dbus-x11 font-dejavu adwaita-icon-theme librsvg",
+      "pacman": "pacman -S --noconfirm --needed xfce4 tigervnc novnc python-websockify dbus ttf-dejavu",
+      "dnf": "dnf install -y xfce4-session xfwm4 xfdesktop xfce4-panel xfce4-terminal Thunar tigervnc-server novnc python3-websockify dbus-x11 dejavu-sans-fonts",
+      "zypper": "zypper --non-interactive install xfce4-session xfwm4 xfdesktop xfce4-panel xfce4-terminal thunar tigervnc novnc python3-websockify dbus-1-x11 dejavu-fonts",
+      "xbps": "xbps-install -Sy xfce4 tigervnc novnc python3-websockify dbus-x11 dejavu-fonts-ttf"
+    }
+  },
+  {
+    "id": "neofetch",
+    "name": "Fastfetch",
+    "category": "Tools",
+    "description": "System info with a logo.",
+    "website": "https://github.com/fastfetch-cli/fastfetch",
+    "source": "https://github.com/fastfetch-cli/fastfetch",
+    "license": "MIT",
+    "sizeMb": 2,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y fastfetch || apt-get install -y neofetch",
+      "apk": "apk add fastfetch",
+      "pacman": "pacman -S --noconfirm --needed fastfetch",
+      "dnf": "dnf install -y fastfetch",
+      "zypper": "zypper --non-interactive install neofetch",
+      "xbps": "xbps-install -Sy neofetch"
+    }
+  },
+  {
+    "id": "htop",
+    "name": "htop",
+    "category": "Tools",
+    "description": "Interactive process viewer.",
+    "website": "https://htop.dev",
+    "source": "https://github.com/htop-dev/htop",
+    "license": "GPL-2.0",
+    "sizeMb": 1,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y htop",
+      "apk": "apk add htop",
+      "pacman": "pacman -S --noconfirm --needed htop",
+      "dnf": "dnf install -y htop",
+      "zypper": "zypper --non-interactive install htop",
+      "xbps": "xbps-install -Sy htop"
+    }
+  },
+  {
+    "id": "btop",
+    "name": "btop",
+    "category": "Tools",
+    "description": "Good-looking resource monitor.",
+    "website": "https://github.com/aristocratos/btop",
+    "source": "https://github.com/aristocratos/btop",
+    "license": "Apache-2.0",
+    "sizeMb": 3,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y btop",
+      "apk": "apk add btop",
+      "pacman": "pacman -S --noconfirm --needed btop",
+      "dnf": "dnf install -y btop"
+    }
+  },
+  {
+    "id": "tmux",
+    "name": "tmux",
+    "category": "Tools",
+    "description": "Split one terminal into many and keep them running.",
+    "website": "https://github.com/tmux/tmux/wiki",
+    "source": "https://github.com/tmux/tmux",
+    "license": "ISC",
+    "sizeMb": 2,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y tmux",
+      "apk": "apk add tmux",
+      "pacman": "pacman -S --noconfirm --needed tmux",
+      "dnf": "dnf install -y tmux",
+      "zypper": "zypper --non-interactive install tmux",
+      "xbps": "xbps-install -Sy tmux"
+    }
+  },
+  {
+    "id": "zsh",
+    "name": "Zsh",
+    "category": "Tools",
+    "description": "Powerful shell. Pick it in Boot settings to use it by default.",
+    "website": "https://www.zsh.org",
+    "source": "https://github.com/zsh-users/zsh",
+    "license": "MIT-like",
+    "sizeMb": 8,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y zsh",
+      "apk": "apk add zsh",
+      "pacman": "pacman -S --noconfirm --needed zsh",
+      "dnf": "dnf install -y zsh"
+    }
+  },
+  {
+    "id": "nano",
+    "name": "nano",
+    "category": "Editors",
+    "description": "Simple text editor for beginners.",
+    "website": "https://www.nano-editor.org",
+    "source": "https://git.savannah.gnu.org/cgit/nano.git",
+    "license": "GPL-3.0",
+    "sizeMb": 2,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y nano",
+      "apk": "apk add nano",
+      "pacman": "pacman -S --noconfirm --needed nano",
+      "dnf": "dnf install -y nano",
+      "zypper": "zypper --non-interactive install nano",
+      "xbps": "xbps-install -Sy nano"
+    }
+  },
+  {
+    "id": "vim",
+    "name": "Vim",
+    "category": "Editors",
+    "description": "The classic modal editor.",
+    "website": "https://www.vim.org",
+    "source": "https://github.com/vim/vim",
+    "license": "Vim",
+    "sizeMb": 30,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y vim",
+      "apk": "apk add vim",
+      "pacman": "pacman -S --noconfirm --needed vim",
+      "dnf": "dnf install -y vim",
+      "zypper": "zypper --non-interactive install vim",
+      "xbps": "xbps-install -Sy vim"
+    }
+  },
+  {
+    "id": "neovim",
+    "name": "Neovim",
+    "category": "Editors",
+    "description": "Modern, extensible Vim.",
+    "website": "https://neovim.io",
+    "source": "https://github.com/neovim/neovim",
+    "license": "Apache-2.0",
+    "sizeMb": 30,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y neovim",
+      "apk": "apk add neovim",
+      "pacman": "pacman -S --noconfirm --needed neovim",
+      "dnf": "dnf install -y neovim"
+    }
+  },
+  {
+    "id": "git",
+    "name": "Git",
+    "category": "Developer",
+    "description": "Version control.",
+    "website": "https://git-scm.com",
+    "source": "https://github.com/git/git",
+    "license": "GPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y git",
+      "apk": "apk add git",
+      "pacman": "pacman -S --noconfirm --needed git",
+      "dnf": "dnf install -y git",
+      "zypper": "zypper --non-interactive install git",
+      "xbps": "xbps-install -Sy git"
+    }
+  },
+  {
+    "id": "python",
+    "name": "Python 3",
+    "category": "Developer",
+    "description": "Python with pip.",
+    "website": "https://www.python.org",
+    "source": "https://github.com/python/cpython",
+    "license": "PSF-2.0",
+    "sizeMb": 120,
+    "minRamMb": 0,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y python3 python3-pip python3-venv",
+      "apk": "apk add python3 py3-pip",
+      "pacman": "pacman -S --noconfirm --needed python python-pip",
+      "dnf": "dnf install -y python3 python3-pip",
+      "zypper": "zypper --non-interactive install python3",
+      "xbps": "xbps-install -Sy python3"
+    }
+  },
+  {
+    "id": "node",
+    "name": "Node.js",
+    "category": "Developer",
+    "description": "JavaScript runtime with npm.",
+    "website": "https://nodejs.org",
+    "source": "https://github.com/nodejs/node",
+    "license": "MIT",
+    "sizeMb": 80,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y nodejs npm",
+      "apk": "apk add nodejs npm",
+      "pacman": "pacman -S --noconfirm --needed nodejs npm",
+      "dnf": "dnf install -y nodejs npm"
+    }
+  },
+  {
+    "id": "gcc",
+    "name": "C/C++ build tools",
+    "category": "Developer",
+    "description": "GCC, make and friends for compiling software.",
+    "website": "https://gcc.gnu.org",
+    "source": "https://gcc.gnu.org/git.html",
+    "license": "GPL-3.0",
+    "sizeMb": 250,
+    "minRamMb": 1024,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y build-essential",
+      "apk": "apk add build-base",
+      "pacman": "pacman -S --noconfirm --needed base-devel",
+      "dnf": "dnf install -y gcc gcc-c++ make"
+    }
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "category": "Developer",
+    "description": "Rust compiler and Cargo.",
+    "website": "https://www.rust-lang.org",
+    "source": "https://github.com/rust-lang/rust",
+    "license": "MIT/Apache-2.0",
+    "sizeMb": 500,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y rustc cargo",
+      "apk": "apk add rust cargo",
+      "pacman": "pacman -S --noconfirm --needed rust",
+      "dnf": "dnf install -y rust cargo"
+    }
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "category": "Developer",
+    "description": "The Go programming language.",
+    "website": "https://go.dev",
+    "source": "https://github.com/golang/go",
+    "license": "BSD-3-Clause",
+    "sizeMb": 350,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y golang",
+      "apk": "apk add go",
+      "pacman": "pacman -S --noconfirm --needed go",
+      "dnf": "dnf install -y golang"
+    }
+  },
+  {
+    "id": "java",
+    "name": "OpenJDK 21",
+    "category": "Developer",
+    "description": "Java development kit.",
+    "website": "https://openjdk.org",
+    "source": "https://github.com/openjdk/jdk",
+    "license": "GPL-2.0-CE",
+    "sizeMb": 300,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y openjdk-21-jdk-headless",
+      "apk": "apk add openjdk21",
+      "pacman": "pacman -S --noconfirm --needed jdk21-openjdk",
+      "dnf": "dnf install -y java-21-openjdk-devel"
+    }
+  },
+  {
+    "id": "sqlite",
+    "name": "SQLite",
+    "category": "Developer",
+    "description": "Small, fast SQL database in a file.",
+    "website": "https://sqlite.org",
+    "source": "https://sqlite.org/src",
+    "license": "Public domain",
+    "sizeMb": 2,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y sqlite3",
+      "apk": "apk add sqlite",
+      "pacman": "pacman -S --noconfirm --needed sqlite",
+      "dnf": "dnf install -y sqlite"
+    }
+  },
+  {
+    "id": "code-server",
+    "name": "VS Code (code-server)",
+    "category": "Developer",
+    "description": "VS Code in the browser on 127.0.0.1:8080.",
+    "website": "https://coder.com/docs/code-server",
+    "source": "https://github.com/coder/code-server",
+    "license": "MIT",
+    "sizeMb": 500,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "browser",
+    "notes": "Start it with: code-server --auth none, then open http://127.0.0.1:8080 in your Android browser.",
+    "install": {
+      "apt": "apt-get install -y curl && curl -fsSL https://code-server.dev/install.sh | sh"
+    }
+  },
+  {
+    "id": "ffmpeg",
+    "name": "FFmpeg",
+    "category": "Media",
+    "description": "Convert and process video and audio.",
+    "website": "https://ffmpeg.org",
+    "source": "https://git.ffmpeg.org/ffmpeg.git",
+    "license": "LGPL-2.1+/GPL",
+    "sizeMb": 150,
+    "minRamMb": 0,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y ffmpeg",
+      "apk": "apk add ffmpeg",
+      "pacman": "pacman -S --noconfirm --needed ffmpeg",
+      "dnf": "dnf install -y ffmpeg"
+    }
+  },
+  {
+    "id": "firefox",
+    "name": "Firefox",
+    "category": "Internet",
+    "description": "Web browser for the desktop.",
+    "website": "https://www.mozilla.org/firefox/",
+    "source": "https://hg.mozilla.org/mozilla-central",
+    "license": "MPL-2.0",
+    "sizeMb": 250,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop. Ubuntu's own package is a snap, so DroidLux uses the Mozilla team PPA.",
+    "install": {
+      "apt": "apt-get install -y software-properties-common && add-apt-repository -y ppa:mozillateam/ppa && printf 'Package: firefox*\\nPin: release o=LP-PPA-mozillateam\\nPin-Priority: 1001\\n' > /etc/apt/preferences.d/mozilla-firefox && apt-get update && apt-get install -y firefox",
+      "apk": "apk add firefox",
+      "pacman": "pacman -S --noconfirm --needed firefox",
+      "dnf": "dnf install -y firefox",
+      "zypper": "zypper --non-interactive install MozillaFirefox",
+      "xbps": "xbps-install -Sy firefox"
+    }
+  },
+  {
+    "id": "chromium",
+    "name": "Chromium",
+    "category": "Internet",
+    "description": "Open-source browser behind Chrome.",
+    "website": "https://www.chromium.org",
+    "source": "https://chromium.googlesource.com/chromium/src",
+    "license": "BSD-3-Clause",
+    "sizeMb": 300,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop. Start it with --no-sandbox under proot. Not offered on Ubuntu (snap only).",
+    "install": {
+      "apk": "apk add chromium",
+      "pacman": "pacman -S --noconfirm --needed chromium",
+      "dnf": "dnf install -y chromium"
+    }
+  },
+  {
+    "id": "thunderbird",
+    "name": "Thunderbird",
+    "category": "Internet",
+    "description": "Email and calendar.",
+    "website": "https://www.thunderbird.net",
+    "source": "https://hg.mozilla.org/comm-central",
+    "license": "MPL-2.0",
+    "sizeMb": 250,
+    "minRamMb": 2048,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop.",
+    "install": {
+      "apk": "apk add thunderbird",
+      "pacman": "pacman -S --noconfirm --needed thunderbird",
+      "dnf": "dnf install -y thunderbird"
+    }
+  },
+  {
+    "id": "libreoffice",
+    "name": "LibreOffice",
+    "category": "Office",
+    "description": "Documents, spreadsheets, slides.",
+    "website": "https://www.libreoffice.org",
+    "source": "https://git.libreoffice.org/core",
+    "license": "MPL-2.0",
+    "sizeMb": 600,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop.",
+    "install": {
+      "apt": "apt-get install -y libreoffice",
+      "apk": "apk add libreoffice",
+      "pacman": "pacman -S --noconfirm --needed libreoffice-fresh",
+      "dnf": "dnf install -y libreoffice"
+    }
+  },
+  {
+    "id": "gimp",
+    "name": "GIMP",
+    "category": "Graphics",
+    "description": "Image editor.",
+    "website": "https://www.gimp.org",
+    "source": "https://gitlab.gnome.org/GNOME/gimp",
+    "license": "GPL-3.0",
+    "sizeMb": 350,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop.",
+    "install": {
+      "apt": "apt-get install -y gimp",
+      "apk": "apk add gimp",
+      "pacman": "pacman -S --noconfirm --needed gimp",
+      "dnf": "dnf install -y gimp"
+    }
+  },
+  {
+    "id": "inkscape",
+    "name": "Inkscape",
+    "category": "Graphics",
+    "description": "Vector drawing.",
+    "website": "https://inkscape.org",
+    "source": "https://gitlab.com/inkscape/inkscape",
+    "license": "GPL-2.0",
+    "sizeMb": 300,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop.",
+    "install": {
+      "apt": "apt-get install -y inkscape",
+      "apk": "apk add inkscape",
+      "pacman": "pacman -S --noconfirm --needed inkscape",
+      "dnf": "dnf install -y inkscape"
+    }
+  },
+  {
+    "id": "krita",
+    "name": "Krita",
+    "category": "Graphics",
+    "description": "Digital painting.",
+    "website": "https://krita.org",
+    "source": "https://invent.kde.org/graphics/krita",
+    "license": "GPL-3.0",
+    "sizeMb": 500,
+    "minRamMb": 3072,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop. Heavy; best on high-end devices.",
+    "install": {
+      "apt": "apt-get install -y krita",
+      "apk": "apk add krita",
+      "pacman": "pacman -S --noconfirm --needed krita",
+      "dnf": "dnf install -y krita"
+    }
+  },
+  {
+    "id": "vlc",
+    "name": "VLC",
+    "category": "Media",
+    "description": "Plays almost any video file.",
+    "website": "https://www.videolan.org/vlc/",
+    "source": "https://code.videolan.org/videolan/vlc",
+    "license": "GPL-2.0",
+    "sizeMb": 150,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop. No sound yet: DroidLux has no audio bridge.",
+    "install": {
+      "apt": "apt-get install -y vlc",
+      "apk": "apk add vlc",
+      "pacman": "pacman -S --noconfirm --needed vlc",
+      "dnf": "dnf install -y vlc"
+    }
+  },
+  {
+    "id": "geany",
+    "name": "Geany",
+    "category": "Developer",
+    "description": "Lightweight code editor with a GUI.",
+    "website": "https://www.geany.org",
+    "source": "https://github.com/geany/geany",
+    "license": "GPL-2.0",
+    "sizeMb": 30,
+    "minRamMb": 1024,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "Needs the XFCE desktop.",
+    "install": {
+      "apt": "apt-get install -y geany",
+      "apk": "apk add geany",
+      "pacman": "pacman -S --noconfirm --needed geany",
+      "dnf": "dnf install -y geany"
+    }
+  },
+  {
+    "id": "synaptic",
+    "name": "Synaptic",
+    "category": "Desktop",
+    "description": "Graphical package manager: browse, install and remove any of the system's software.",
+    "website": "https://www.nongnu.org/synaptic/",
+    "source": "https://github.com/mvo5/synaptic",
+    "license": "GPL-2.0",
+    "sizeMb": 30,
+    "minRamMb": 1024,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "Installs from the same Debian/Ubuntu repositories as apt.",
+    "install": {
+      "apt": "apt-get install -y synaptic"
+    }
+  },
+  {
+    "id": "mousepad",
+    "name": "Mousepad",
+    "category": "Editors",
+    "description": "Simple, fast text editor for the desktop.",
+    "website": "https://docs.xfce.org/apps/mousepad/start",
+    "source": "https://gitlab.xfce.org/apps/mousepad",
+    "license": "GPL-2.0",
+    "sizeMb": 5,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y mousepad",
+      "apk": "apk add mousepad",
+      "pacman": "pacman -S --noconfirm --needed mousepad",
+      "dnf": "dnf install -y mousepad",
+      "zypper": "zypper --non-interactive install mousepad",
+      "xbps": "xbps-install -Sy mousepad"
+    }
+  },
+  {
+    "id": "ristretto",
+    "name": "Ristretto",
+    "category": "Graphics",
+    "description": "Quick image viewer.",
+    "website": "https://docs.xfce.org/apps/ristretto/start",
+    "source": "https://gitlab.xfce.org/apps/ristretto",
+    "license": "GPL-2.0",
+    "sizeMb": 5,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "Open pictures from your phone with Phone storage turned on in Boot settings.",
+    "install": {
+      "apt": "apt-get install -y ristretto",
+      "apk": "apk add ristretto",
+      "pacman": "pacman -S --noconfirm --needed ristretto",
+      "dnf": "dnf install -y ristretto"
+    }
+  },
+  {
+    "id": "evince",
+    "name": "Evince",
+    "category": "Office",
+    "description": "PDF and document viewer.",
+    "website": "https://apps.gnome.org/Evince/",
+    "source": "https://gitlab.gnome.org/GNOME/evince",
+    "license": "GPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 768,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y evince",
+      "apk": "apk add evince",
+      "pacman": "pacman -S --noconfirm --needed evince",
+      "dnf": "dnf install -y evince"
+    }
+  },
+  {
+    "id": "xarchiver",
+    "name": "Xarchiver",
+    "category": "Tools",
+    "description": "Opens and creates zip, 7z, tar and other archives.",
+    "website": "https://github.com/ib/xarchiver",
+    "source": "https://github.com/ib/xarchiver",
+    "license": "GPL-2.0",
+    "sizeMb": 10,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y xarchiver zip unzip",
+      "apk": "apk add xarchiver zip unzip",
+      "pacman": "pacman -S --noconfirm --needed xarchiver zip unzip",
+      "dnf": "dnf install -y xarchiver zip unzip"
+    }
+  },
+  {
+    "id": "galculator",
+    "name": "Galculator",
+    "category": "Tools",
+    "description": "Scientific calculator.",
+    "website": "https://github.com/galculator/galculator",
+    "source": "https://github.com/galculator/galculator",
+    "license": "GPL-2.0",
+    "sizeMb": 3,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y galculator",
+      "apk": "apk add galculator",
+      "pacman": "pacman -S --noconfirm --needed galculator",
+      "dnf": "dnf install -y galculator"
+    }
+  },
+  {
+    "id": "falkon",
+    "name": "Falkon",
+    "category": "Internet",
+    "description": "Lightweight web browser from KDE, easier on memory than Firefox or Chromium.",
+    "website": "https://www.falkon.org",
+    "source": "https://invent.kde.org/network/falkon",
+    "license": "GPL-3.0",
+    "sizeMb": 150,
+    "minRamMb": 2048,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "No GPU acceleration: video and heavy pages are slower than in your phone's browser.",
+    "install": {
+      "apt": "apt-get install -y falkon",
+      "apk": "apk add falkon",
+      "pacman": "pacman -S --noconfirm --needed falkon",
+      "dnf": "dnf install -y falkon"
+    }
+  },
+  {
+    "id": "filezilla",
+    "name": "FileZilla",
+    "category": "Internet",
+    "description": "FTP, FTPS and SFTP client.",
+    "website": "https://filezilla-project.org",
+    "source": "https://svn.filezilla-project.org/filezilla/",
+    "license": "GPL-2.0",
+    "sizeMb": 30,
+    "minRamMb": 768,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y filezilla",
+      "apk": "apk add filezilla",
+      "pacman": "pacman -S --noconfirm --needed filezilla",
+      "dnf": "dnf install -y filezilla"
+    }
+  },
+  {
+    "id": "transmission",
+    "name": "Transmission",
+    "category": "Internet",
+    "description": "BitTorrent client.",
+    "website": "https://transmissionbt.com",
+    "source": "https://github.com/transmission/transmission",
+    "license": "GPL-2.0",
+    "sizeMb": 15,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y transmission-gtk",
+      "pacman": "pacman -S --noconfirm --needed transmission-gtk",
+      "dnf": "dnf install -y transmission-gtk"
+    }
+  },
+  {
+    "id": "hexchat",
+    "name": "HexChat",
+    "category": "Internet",
+    "description": "IRC chat client.",
+    "website": "https://hexchat.github.io",
+    "source": "https://github.com/hexchat/hexchat",
+    "license": "GPL-2.0",
+    "sizeMb": 15,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y hexchat",
+      "apk": "apk add hexchat",
+      "pacman": "pacman -S --noconfirm --needed hexchat",
+      "dnf": "dnf install -y hexchat"
+    }
+  },
+  {
+    "id": "keepassxc",
+    "name": "KeePassXC",
+    "category": "Tools",
+    "description": "Offline password manager.",
+    "website": "https://keepassxc.org",
+    "source": "https://github.com/keepassxreboot/keepassxc",
+    "license": "GPL-3.0",
+    "sizeMb": 50,
+    "minRamMb": 768,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "Browser integration and hardware keys need services proot does not provide.",
+    "install": {
+      "apt": "apt-get install -y keepassxc",
+      "apk": "apk add keepassxc",
+      "pacman": "pacman -S --noconfirm --needed keepassxc",
+      "dnf": "dnf install -y keepassxc"
+    }
+  },
+  {
+    "id": "audacity",
+    "name": "Audacity",
+    "category": "Media",
+    "description": "Audio recorder and editor.",
+    "website": "https://www.audacityteam.org",
+    "source": "https://github.com/audacity/audacity",
+    "license": "GPL-3.0",
+    "sizeMb": 80,
+    "minRamMb": 1536,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "The desktop has no sound output yet; you can edit and export files.",
+    "install": {
+      "apt": "apt-get install -y audacity",
+      "apk": "apk add audacity",
+      "pacman": "pacman -S --noconfirm --needed audacity",
+      "dnf": "dnf install -y audacity"
+    }
+  },
+  {
+    "id": "mpv",
+    "name": "mpv",
+    "category": "Media",
+    "description": "Minimal, powerful media player.",
+    "website": "https://mpv.io",
+    "source": "https://github.com/mpv-player/mpv",
+    "license": "GPL-2.0-or-later",
+    "sizeMb": 60,
+    "minRamMb": 768,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "Software decoding only; no sound in the desktop yet.",
+    "install": {
+      "apt": "apt-get install -y mpv",
+      "apk": "apk add mpv",
+      "pacman": "pacman -S --noconfirm --needed mpv"
+    }
+  },
+  {
+    "id": "blender",
+    "name": "Blender",
+    "category": "Graphics",
+    "description": "3D modelling, animation and rendering.",
+    "website": "https://www.blender.org",
+    "source": "https://projects.blender.org/blender/blender",
+    "license": "GPL-2.0-or-later",
+    "sizeMb": 600,
+    "minRamMb": 4096,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "Runs on the CPU with software OpenGL: fine for learning and small scenes, slow for large ones.",
+    "install": {
+      "apt": "apt-get install -y blender",
+      "apk": "apk add blender",
+      "pacman": "pacman -S --noconfirm --needed blender",
+      "dnf": "dnf install -y blender"
+    }
+  },
+  {
+    "id": "micro",
+    "name": "micro",
+    "category": "Editors",
+    "description": "Modern terminal text editor with mouse support and familiar shortcuts.",
+    "website": "https://micro-editor.github.io",
+    "source": "https://github.com/zyedidia/micro",
+    "license": "MIT",
+    "sizeMb": 12,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y micro",
+      "apk": "apk add micro",
+      "pacman": "pacman -S --noconfirm --needed micro",
+      "dnf": "dnf install -y micro",
+      "zypper": "zypper --non-interactive install micro",
+      "xbps": "xbps-install -Sy micro"
+    }
+  },
+  {
+    "id": "emacs",
+    "name": "Emacs",
+    "category": "Editors",
+    "description": "The extensible text editor (terminal version).",
+    "website": "https://www.gnu.org/software/emacs/",
+    "source": "https://git.savannah.gnu.org/cgit/emacs.git",
+    "license": "GPL-3.0",
+    "sizeMb": 120,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y emacs-nox",
+      "apk": "apk add emacs-nox",
+      "pacman": "pacman -S --noconfirm --needed emacs-nox",
+      "dnf": "dnf install -y emacs-nox"
+    }
+  },
+  {
+    "id": "mc",
+    "name": "Midnight Commander",
+    "category": "Tools",
+    "description": "Two-pane file manager for the terminal.",
+    "website": "https://midnight-commander.org",
+    "source": "https://github.com/MidnightCommander/mc",
+    "license": "GPL-3.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y mc",
+      "apk": "apk add mc",
+      "pacman": "pacman -S --noconfirm --needed mc",
+      "dnf": "dnf install -y mc",
+      "zypper": "zypper --non-interactive install mc",
+      "xbps": "xbps-install -Sy mc"
+    }
+  },
+  {
+    "id": "ranger",
+    "name": "ranger",
+    "category": "Tools",
+    "description": "Keyboard-driven terminal file manager with previews.",
+    "website": "https://ranger.fm",
+    "source": "https://github.com/ranger/ranger",
+    "license": "GPL-3.0",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y ranger",
+      "apk": "apk add ranger",
+      "pacman": "pacman -S --noconfirm --needed ranger",
+      "dnf": "dnf install -y ranger"
+    }
+  },
+  {
+    "id": "fish",
+    "name": "fish",
+    "category": "Tools",
+    "description": "Friendly interactive shell with autosuggestions.",
+    "website": "https://fishshell.com",
+    "source": "https://github.com/fish-shell/fish-shell",
+    "license": "GPL-2.0",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "Choose it as the login shell in Boot settings.",
+    "install": {
+      "apt": "apt-get install -y fish",
+      "apk": "apk add fish",
+      "pacman": "pacman -S --noconfirm --needed fish",
+      "dnf": "dnf install -y fish",
+      "zypper": "zypper --non-interactive install fish",
+      "xbps": "xbps-install -Sy fish"
+    }
+  },
+  {
+    "id": "cmatrix",
+    "name": "cmatrix",
+    "category": "Tools",
+    "description": "The falling-characters screen from the films, in your terminal.",
+    "website": "https://github.com/abishekvashok/cmatrix",
+    "source": "https://github.com/abishekvashok/cmatrix",
+    "license": "GPL-3.0",
+    "sizeMb": 1,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y cmatrix",
+      "apk": "apk add cmatrix",
+      "pacman": "pacman -S --noconfirm --needed cmatrix",
+      "dnf": "dnf install -y cmatrix"
+    }
+  },
+  {
+    "id": "net-tools",
+    "name": "curl and wget",
+    "category": "Tools",
+    "description": "Download files and talk to web APIs from the command line.",
+    "website": "https://curl.se",
+    "source": "https://github.com/curl/curl",
+    "license": "curl, GPL-3.0",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y curl wget ca-certificates",
+      "apk": "apk add curl wget ca-certificates",
+      "pacman": "pacman -S --noconfirm --needed curl wget",
+      "dnf": "dnf install -y curl wget"
+    }
+  },
+  {
+    "id": "openssh",
+    "name": "OpenSSH",
+    "category": "Tools",
+    "description": "SSH client and server: log in to other machines, or into this one from a computer.",
+    "website": "https://www.openssh.com",
+    "source": "https://github.com/openssh/openssh-portable",
+    "license": "BSD",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "To use the server, run sshd on a port above 1024 (for example 8022); Android blocks lower ports for apps.",
+    "install": {
+      "apt": "apt-get install -y openssh-client openssh-server",
+      "apk": "apk add openssh",
+      "pacman": "pacman -S --noconfirm --needed openssh",
+      "dnf": "dnf install -y openssh-clients openssh-server"
+    }
+  },
+  {
+    "id": "adb",
+    "name": "Android tools",
+    "category": "Tools",
+    "description": "adb and fastboot, to manage other Android devices or this one over wireless debugging.",
+    "website": "https://developer.android.com/tools/adb",
+    "source": "https://android.googlesource.com/platform/packages/modules/adb",
+    "license": "Apache-2.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y adb fastboot",
+      "apk": "apk add android-tools",
+      "pacman": "pacman -S --noconfirm --needed android-tools",
+      "dnf": "dnf install -y android-tools"
+    }
+  },
+  {
+    "id": "clang",
+    "name": "Clang and LLVM",
+    "category": "Developer",
+    "description": "C, C++ and Objective-C compiler.",
+    "website": "https://clang.llvm.org",
+    "source": "https://github.com/llvm/llvm-project",
+    "license": "Apache-2.0 WITH LLVM-exception",
+    "sizeMb": 400,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y clang",
+      "apk": "apk add clang",
+      "pacman": "pacman -S --noconfirm --needed clang",
+      "dnf": "dnf install -y clang"
+    }
+  },
+  {
+    "id": "cmake",
+    "name": "CMake",
+    "category": "Developer",
+    "description": "Cross-platform build system generator.",
+    "website": "https://cmake.org",
+    "source": "https://gitlab.kitware.com/cmake/cmake",
+    "license": "BSD-3-Clause",
+    "sizeMb": 40,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y cmake make",
+      "apk": "apk add cmake make",
+      "pacman": "pacman -S --noconfirm --needed cmake make",
+      "dnf": "dnf install -y cmake make"
+    }
+  },
+  {
+    "id": "ruby",
+    "name": "Ruby",
+    "category": "Developer",
+    "description": "Dynamic language focused on simplicity, with gem.",
+    "website": "https://www.ruby-lang.org",
+    "source": "https://github.com/ruby/ruby",
+    "license": "Ruby, BSD-2-Clause",
+    "sizeMb": 40,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y ruby-full",
+      "apk": "apk add ruby",
+      "pacman": "pacman -S --noconfirm --needed ruby",
+      "dnf": "dnf install -y ruby"
+    }
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "category": "Developer",
+    "description": "Scripting language for the web, with its built-in development server.",
+    "website": "https://www.php.net",
+    "source": "https://github.com/php/php-src",
+    "license": "PHP-3.01",
+    "sizeMb": 30,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "Start a site with php -S 127.0.0.1:8000 and open it in your phone's browser.",
+    "install": {
+      "apt": "apt-get install -y php-cli",
+      "pacman": "pacman -S --noconfirm --needed php",
+      "dnf": "dnf install -y php-cli"
+    }
+  },
+  {
+    "id": "lua",
+    "name": "Lua",
+    "category": "Developer",
+    "description": "Small, fast embeddable scripting language.",
+    "website": "https://www.lua.org",
+    "source": "https://github.com/lua/lua",
+    "license": "MIT",
+    "sizeMb": 1,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y lua5.4",
+      "apk": "apk add lua5.4",
+      "pacman": "pacman -S --noconfirm --needed lua",
+      "dnf": "dnf install -y lua"
+    }
+  },
+  {
+    "id": "nginx",
+    "name": "nginx",
+    "category": "Servers",
+    "description": "Web server and reverse proxy.",
+    "website": "https://nginx.org",
+    "source": "https://github.com/nginx/nginx",
+    "license": "BSD-2-Clause",
+    "sizeMb": 5,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "browser",
+    "notes": "There is no systemd: start it with nginx and set it to listen on a port above 1024. Pages open in any browser on the phone.",
+    "install": {
+      "apt": "apt-get install -y nginx",
+      "apk": "apk add nginx",
+      "pacman": "pacman -S --noconfirm --needed nginx",
+      "dnf": "dnf install -y nginx"
+    }
+  },
+  {
+    "id": "mariadb",
+    "name": "MariaDB",
+    "category": "Servers",
+    "description": "MySQL-compatible database server.",
+    "website": "https://mariadb.org",
+    "source": "https://github.com/MariaDB/server",
+    "license": "GPL-2.0",
+    "sizeMb": 200,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "There is no systemd: start the server with mysqld_safe & from the terminal.",
+    "install": {
+      "apt": "apt-get install -y mariadb-server",
+      "apk": "apk add mariadb mariadb-client",
+      "pacman": "pacman -S --noconfirm --needed mariadb",
+      "dnf": "dnf install -y mariadb-server"
+    }
+  },
+  {
+    "id": "postgresql",
+    "name": "PostgreSQL",
+    "category": "Servers",
+    "description": "Advanced open-source relational database.",
+    "website": "https://www.postgresql.org",
+    "source": "https://github.com/postgres/postgres",
+    "license": "PostgreSQL",
+    "sizeMb": 150,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "There is no systemd: initialise and start it with initdb and pg_ctl as a regular user.",
+    "install": {
+      "apt": "apt-get install -y postgresql",
+      "pacman": "pacman -S --noconfirm --needed postgresql",
+      "dnf": "dnf install -y postgresql-server"
+    }
+  }
+]

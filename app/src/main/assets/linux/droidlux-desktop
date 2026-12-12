@@ -1,0 +1,26 @@
+#!/bin/sh
+# Started by DroidLux: XFCE on a private VNC display, served to the app through noVNC on 127.0.0.1 only.
+# usage: droidlux-desktop WIDTH HEIGHT PASSWORD [DPI]
+W=${1:-1280}; H=${2:-720}; PW=$3; DPI=${4:-96}
+export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-$(id -u)
+# Android 12+ stops apps that run more than about 32 processes, so leave out what a phone doesn't need:
+# the accessibility bus, screen savers and lockers, power and network applets, update checkers.
+export NO_AT_BRIDGE=1 GTK_A11Y=none
+mkdir -p "$HOME/.config/autostart"
+for a in xfce4-power-manager xfce4-screensaver light-locker xscreensaver nm-applet blueman polkit-gnome-authentication-agent-1 \
+  xfce-polkit update-notifier xiccd geoclue-demo-agent at-spi-dbus-bus print-applet gnome-keyring-pkcs11 gnome-keyring-secrets \
+  gnome-keyring-ssh pulseaudio xdg-user-dirs tracker-miner-fs-3 evolution-alarm-notify org.gnome.SettingsDaemon.A11ySettings; do
+  printf '[Desktop Entry]\nHidden=true\n' > "$HOME/.config/autostart/$a.desktop"
+done
+mkdir -p "$HOME/.vnc" /tmp/.X11-unix "$XDG_RUNTIME_DIR" 2>/dev/null
+chmod 1777 /tmp/.X11-unix 2>/dev/null; chmod 700 "$XDG_RUNTIME_DIR"
+rm -f /tmp/.X1-lock /tmp/.X11-unix/X1
+printf '%s\n' "$PW" | vncpasswd -f > "$HOME/.vnc/passwd" && chmod 600 "$HOME/.vnc/passwd"
+XVNC=$(command -v Xvnc || command -v Xtigervnc)
+"$XVNC" :1 -geometry "${W}x${H}" -depth 24 -dpi "$DPI" -localhost -rfbport 5901 -rfbauth "$HOME/.vnc/passwd" \
+  -SecurityTypes VncAuth -AlwaysShared >/tmp/xvnc.log 2>&1 &
+i=0; while [ ! -e /tmp/.X11-unix/X1 ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done
+(dbus-launch --exit-with-session startxfce4 >/tmp/xfce.log 2>&1 &)
+for WEB in /usr/share/novnc /usr/share/webapps/novnc; do [ -d "$WEB" ] && break; done
+cp /usr/local/share/droidlux/vnc.html "$WEB/droidlux.html" 2>/dev/null
+exec websockify --web "$WEB" 127.0.0.1:6080 127.0.0.1:5901

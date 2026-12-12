@@ -1,0 +1,5 @@
+* Boots straight into the desktop; full or minimal system at install time.
+* 24 distributions, 50+ versions, one entry each with a version selector; new releases appear automatically.
+* 59 applications. Background downloads, automatic retries and repairs.
+* Linux pauses when the app is closed, or keeps running if chosen.
+* New icon.

@@ -1,0 +1,12 @@
+#!/bin/sh
+# DroidLux shim: proot can't create namespaces, so programs that sandbox themselves
+# with bubblewrap (e.g. glycin image loaders) run directly instead.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --unshare-*|--share-net|--die-with-parent|--new-session|--clearenv|--as-pid-1) shift ;;
+    --setenv) export "$2=$3"; shift 3 ;;
+    --bind|--bind-try|--ro-bind|--ro-bind-try|--dev-bind|--dev-bind-try|--symlink) shift 3 ;;
+    --*) shift 2 ;;
+    *) exec "$@" ;;
+  esac
+done

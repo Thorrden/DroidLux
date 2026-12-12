@@ -1,0 +1,27 @@
+DroidLux installs a Linux distribution on your phone, tablet or Android TV and boots it straight into a graphical desktop. Everything runs on the device. No root, no account and no server are needed.
+
+<b>Systems</b>
+* 24 distributions with more than 50 versions: Ubuntu, Debian, Fedora, Arch Linux, Alpine, openSUSE, Linux Mint, Kali, Rocky Linux, AlmaLinux, Void, Gentoo, NixOS and more.
+* A version selector for each distribution. The newest release is the default, and new releases appear without an app update.
+* Full system with the XFCE desktop, or a minimal system.
+* Boot your own root filesystem archive.
+
+<b>Installation</b>
+* Checks that the device can run the system before downloading.
+* Downloads continue in the background while you use other apps.
+* Every image is verified by checksum and test-booted.
+* Failed steps are retried and common package manager errors are repaired automatically.
+
+<b>Software</b>
+* 59 applications one tap away, each with an information page.
+* Full control inside Linux: install anything with the system's package manager or from third-party sources.
+
+<b>Running</b>
+* Fullscreen desktop with touch and trackpad modes, an on-screen keyboard and full keyboard and mouse support.
+* Terminal with an extra-keys row.
+* Linux pauses when you leave the app and resumes when you return, or keeps running in the background if you choose.
+* Boot settings for each system: user, shell, CPU cores, memory, storage access, DNS and more.
+
+DroidLux uses proot. Programs run as native code, but the Android kernel is shared, so systemd, Docker and direct Wi-Fi or Bluetooth control are not available.
+
+DroidLux collects no data. It is free software under the Apache License 2.0.

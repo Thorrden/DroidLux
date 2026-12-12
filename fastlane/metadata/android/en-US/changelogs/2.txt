@@ -1,0 +1,1 @@
+- Real terminal, touch/trackpad desktop, boot your own Linux, per-system boot settings, 28 apps with info pages, new icon, no data collection.

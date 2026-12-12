@@ -1,0 +1,918 @@
+[
+  {
+    "id": "ubuntu",
+    "name": "Ubuntu",
+    "version": "24.04.5 LTS",
+    "family": "apt",
+    "description": "The popular all-rounder. Huge software library through apt.",
+    "minFreeMb": 400,
+    "color": "#E95420",
+    "rootfs": {
+      "arm64-v8a": {
+        "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
+        "sha256": "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2"
+      },
+      "x86_64": {
+        "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
+        "sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86"
+      }
+    },
+    "website": "https://ubuntu.com",
+    "minRamMb": 1024,
+    "source": "https://git.launchpad.net/ubuntu",
+    "license": "Mostly GPL; Ubuntu is a trademark of Canonical",
+    "group": "Ubuntu",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "lxc": "ubuntu/noble/default"
+  },
+  {
+    "id": "alpine",
+    "name": "Alpine",
+    "version": "3.25.0",
+    "family": "apk",
+    "description": "Tiny and fast. Around 4 MB to download.",
+    "minFreeMb": 50,
+    "color": "#0D597F",
+    "rootfs": {
+      "arm64-v8a": {
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.0-aarch64.tar.gz",
+        "sha256": "d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672"
+      },
+      "x86_64": {
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-minirootfs-3.25.0-x86_64.tar.gz",
+        "sha256": "2ca566adec81d9e0002c2a50366c3a139236bfc9b5763165fd02809613bab568"
+      }
+    },
+    "website": "https://alpinelinux.org",
+    "minRamMb": 256,
+    "source": "https://gitlab.alpinelinux.org/alpine/aports",
+    "license": "Mostly MIT/GPL; Alpine is a trademark of its project",
+    "group": "Alpine",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "lxc": "alpine/3.25/default"
+  },
+  {
+    "id": "debian-13",
+    "name": "Debian",
+    "version": "13 \"trixie\"",
+    "family": "apt",
+    "description": "The universal operating system. Stable, huge apt library.",
+    "minFreeMb": 400,
+    "minRamMb": 768,
+    "color": "#A80030",
+    "lxc": "debian/trixie/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.debian.org",
+    "source": "https://salsa.debian.org",
+    "license": "Free software (DFSG); Debian is a trademark of SPI"
+  },
+  {
+    "id": "debian-12",
+    "name": "Debian",
+    "version": "12 \"bookworm\"",
+    "family": "apt",
+    "description": "The previous stable Debian, supported until 2028.",
+    "minFreeMb": 400,
+    "minRamMb": 768,
+    "color": "#A80030",
+    "lxc": "debian/bookworm/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.debian.org",
+    "source": "https://salsa.debian.org",
+    "license": "Free software (DFSG); Debian is a trademark of SPI"
+  },
+  {
+    "id": "debian-14",
+    "name": "Debian",
+    "version": "14 \"forky\" (testing)",
+    "family": "apt",
+    "description": "Debian testing: newer packages, rolling until release.",
+    "minFreeMb": 400,
+    "minRamMb": 768,
+    "color": "#A80030",
+    "lxc": "debian/forky/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.debian.org",
+    "source": "https://salsa.debian.org",
+    "license": "Free software (DFSG); Debian is a trademark of SPI"
+  },
+  {
+    "id": "ubuntu-22.04",
+    "name": "Ubuntu",
+    "version": "22.04 LTS",
+    "family": "apt",
+    "description": "Older long-term release for software that needs it.",
+    "minFreeMb": 400,
+    "minRamMb": 1024,
+    "color": "#E95420",
+    "lxc": "ubuntu/jammy/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://ubuntu.com",
+    "source": "https://git.launchpad.net/ubuntu",
+    "license": "Mostly GPL; Ubuntu is a trademark of Canonical"
+  },
+  {
+    "id": "ubuntu-26.04",
+    "name": "Ubuntu",
+    "version": "26.04 LTS",
+    "family": "apt",
+    "description": "The newest long-term release.",
+    "minFreeMb": 400,
+    "minRamMb": 1024,
+    "color": "#E95420",
+    "lxc": "ubuntu/resolute/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://ubuntu.com",
+    "source": "https://git.launchpad.net/ubuntu",
+    "license": "Mostly GPL; Ubuntu is a trademark of Canonical"
+  },
+  {
+    "id": "ubuntu-26.10",
+    "name": "Ubuntu",
+    "version": "26.10",
+    "family": "apt",
+    "description": "The latest interim release with the newest packages.",
+    "minFreeMb": 400,
+    "minRamMb": 1024,
+    "color": "#E95420",
+    "lxc": "ubuntu/stonking/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://ubuntu.com",
+    "source": "https://git.launchpad.net/ubuntu",
+    "license": "Mostly GPL; Ubuntu is a trademark of Canonical"
+  },
+  {
+    "id": "kali",
+    "name": "Kali Linux",
+    "version": "rolling",
+    "family": "apt",
+    "description": "Debian-based system for security research and penetration testing.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#367BF0",
+    "lxc": "kali/current/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.kali.org",
+    "source": "https://gitlab.com/kalilinux",
+    "license": "Mostly GPL; Kali is a trademark of OffSec"
+  },
+  {
+    "id": "devuan-6",
+    "name": "Devuan",
+    "version": "6 \"excalibur\"",
+    "family": "apt",
+    "description": "Debian without systemd.",
+    "minFreeMb": 400,
+    "minRamMb": 768,
+    "color": "#4C4C79",
+    "lxc": "devuan/excalibur/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.devuan.org",
+    "source": "https://git.devuan.org",
+    "license": "Free software (DFSG)"
+  },
+  {
+    "id": "devuan-5",
+    "name": "Devuan",
+    "version": "5 \"daedalus\"",
+    "family": "apt",
+    "description": "Previous Devuan stable.",
+    "minFreeMb": 400,
+    "minRamMb": 768,
+    "color": "#4C4C79",
+    "lxc": "devuan/daedalus/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.devuan.org",
+    "source": "https://git.devuan.org",
+    "license": "Free software (DFSG)"
+  },
+  {
+    "id": "mint-22.3",
+    "name": "Linux Mint",
+    "version": "22.3 \"zena\"",
+    "family": "apt",
+    "description": "Friendly Ubuntu-based desktop system. x86_64 only.",
+    "minFreeMb": 600,
+    "minRamMb": 1536,
+    "color": "#86BE43",
+    "lxc": "mint/zena/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://linuxmint.com",
+    "source": "https://github.com/linuxmint",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "mint-22.2",
+    "name": "Linux Mint",
+    "version": "22.2 \"zara\"",
+    "family": "apt",
+    "description": "Previous Linux Mint release. x86_64 only.",
+    "minFreeMb": 600,
+    "minRamMb": 1536,
+    "color": "#86BE43",
+    "lxc": "mint/zara/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://linuxmint.com",
+    "source": "https://github.com/linuxmint",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "mint-21.3",
+    "name": "Linux Mint",
+    "version": "21.3 \"virginia\"",
+    "family": "apt",
+    "description": "Linux Mint 21 series, based on Ubuntu 22.04. x86_64 only.",
+    "minFreeMb": 600,
+    "minRamMb": 1536,
+    "color": "#86BE43",
+    "lxc": "mint/virginia/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://linuxmint.com",
+    "source": "https://github.com/linuxmint",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "alpine-3.24",
+    "name": "Alpine",
+    "version": "3.24",
+    "family": "apk",
+    "description": "Previous Alpine release.",
+    "minFreeMb": 50,
+    "minRamMb": 256,
+    "color": "#0D597F",
+    "lxc": "alpine/3.24/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://alpinelinux.org",
+    "source": "https://gitlab.alpinelinux.org/alpine",
+    "license": "Mostly MIT and GPL"
+  },
+  {
+    "id": "alpine-3.23",
+    "name": "Alpine",
+    "version": "3.23",
+    "family": "apk",
+    "description": "Older Alpine, supported until late 2027.",
+    "minFreeMb": 50,
+    "minRamMb": 256,
+    "color": "#0D597F",
+    "lxc": "alpine/3.23/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://alpinelinux.org",
+    "source": "https://gitlab.alpinelinux.org/alpine",
+    "license": "Mostly MIT and GPL"
+  },
+  {
+    "id": "alpine-3.22",
+    "name": "Alpine",
+    "version": "3.22",
+    "family": "apk",
+    "description": "Older Alpine release.",
+    "minFreeMb": 50,
+    "minRamMb": 256,
+    "color": "#0D597F",
+    "lxc": "alpine/3.22/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://alpinelinux.org",
+    "source": "https://gitlab.alpinelinux.org/alpine",
+    "license": "Mostly MIT and GPL"
+  },
+  {
+    "id": "alpine-3.21",
+    "name": "Alpine",
+    "version": "3.21",
+    "family": "apk",
+    "description": "Older Alpine release.",
+    "minFreeMb": 50,
+    "minRamMb": 256,
+    "color": "#0D597F",
+    "lxc": "alpine/3.21/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://alpinelinux.org",
+    "source": "https://gitlab.alpinelinux.org/alpine",
+    "license": "Mostly MIT and GPL"
+  },
+  {
+    "id": "alpine-edge",
+    "name": "Alpine",
+    "version": "edge",
+    "family": "apk",
+    "description": "Alpine development branch: newest packages, occasionally broken.",
+    "minFreeMb": 50,
+    "minRamMb": 256,
+    "color": "#0D597F",
+    "lxc": "alpine/edge/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://alpinelinux.org",
+    "source": "https://gitlab.alpinelinux.org/alpine",
+    "license": "Mostly MIT and GPL"
+  },
+  {
+    "id": "arch",
+    "name": "Arch Linux",
+    "version": "rolling",
+    "family": "pacman",
+    "description": "Simple, rolling release with the newest software and the AUR.",
+    "minFreeMb": 900,
+    "minRamMb": 1024,
+    "color": "#1793D1",
+    "lxc": "archlinux/current/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://archlinux.org",
+    "source": "https://gitlab.archlinux.org",
+    "license": "Mostly GPL; Arch Linux is a trademark of its project"
+  },
+  {
+    "id": "cachyos",
+    "name": "CachyOS",
+    "version": "rolling",
+    "family": "pacman",
+    "description": "Performance-tuned Arch Linux. x86_64 only.",
+    "minFreeMb": 900,
+    "minRamMb": 1024,
+    "color": "#00CCFF",
+    "lxc": "cachyos/current/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://cachyos.org",
+    "source": "https://github.com/CachyOS",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "fedora-44",
+    "name": "Fedora",
+    "version": "44",
+    "family": "dnf",
+    "description": "Leading-edge system from the Fedora Project.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#51A2DA",
+    "lxc": "fedora/44/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://fedoraproject.org",
+    "source": "https://src.fedoraproject.org",
+    "license": "Mostly GPL; Fedora is a trademark of Red Hat"
+  },
+  {
+    "id": "fedora-43",
+    "name": "Fedora",
+    "version": "43",
+    "family": "dnf",
+    "description": "Previous Fedora release.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#51A2DA",
+    "lxc": "fedora/43/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://fedoraproject.org",
+    "source": "https://src.fedoraproject.org",
+    "license": "Mostly GPL; Fedora is a trademark of Red Hat"
+  },
+  {
+    "id": "fedora-45",
+    "name": "Fedora",
+    "version": "45 (development)",
+    "family": "dnf",
+    "description": "The next Fedora, still in development.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#51A2DA",
+    "lxc": "fedora/45/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://fedoraproject.org",
+    "source": "https://src.fedoraproject.org",
+    "license": "Mostly GPL; Fedora is a trademark of Red Hat"
+  },
+  {
+    "id": "centos-10",
+    "name": "CentOS Stream",
+    "version": "10",
+    "family": "dnf",
+    "description": "Upstream of Red Hat Enterprise Linux 10.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#A14F8C",
+    "lxc": "centos/10-Stream/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.centos.org",
+    "source": "https://gitlab.com/redhat/centos-stream",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "centos-9",
+    "name": "CentOS Stream",
+    "version": "9",
+    "family": "dnf",
+    "description": "Upstream of Red Hat Enterprise Linux 9.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#A14F8C",
+    "lxc": "centos/9-Stream/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.centos.org",
+    "source": "https://gitlab.com/redhat/centos-stream",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "rocky-10",
+    "name": "Rocky Linux",
+    "version": "10",
+    "family": "dnf",
+    "description": "Enterprise Linux, compatible with RHEL 10.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#10B981",
+    "lxc": "rockylinux/10/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://rockylinux.org",
+    "source": "https://git.rockylinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "rocky-9",
+    "name": "Rocky Linux",
+    "version": "9",
+    "family": "dnf",
+    "description": "Enterprise Linux, compatible with RHEL 9.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#10B981",
+    "lxc": "rockylinux/9/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://rockylinux.org",
+    "source": "https://git.rockylinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "rocky-8",
+    "name": "Rocky Linux",
+    "version": "8",
+    "family": "dnf",
+    "description": "Enterprise Linux, compatible with RHEL 8.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#10B981",
+    "lxc": "rockylinux/8/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://rockylinux.org",
+    "source": "https://git.rockylinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "alma-10",
+    "name": "AlmaLinux",
+    "version": "10",
+    "family": "dnf",
+    "description": "Community enterprise Linux, compatible with RHEL 10.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#0F4266",
+    "lxc": "almalinux/10/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://almalinux.org",
+    "source": "https://git.almalinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "alma-9",
+    "name": "AlmaLinux",
+    "version": "9",
+    "family": "dnf",
+    "description": "Community enterprise Linux, compatible with RHEL 9.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#0F4266",
+    "lxc": "almalinux/9/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://almalinux.org",
+    "source": "https://git.almalinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "alma-8",
+    "name": "AlmaLinux",
+    "version": "8",
+    "family": "dnf",
+    "description": "Community enterprise Linux, compatible with RHEL 8.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#0F4266",
+    "lxc": "almalinux/8/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://almalinux.org",
+    "source": "https://git.almalinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "oracle-10",
+    "name": "Oracle Linux",
+    "version": "10",
+    "family": "dnf",
+    "description": "Enterprise Linux from Oracle, free to use.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#C74634",
+    "lxc": "oracle/10/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.oracle.com/linux/",
+    "source": "https://github.com/oracle/oracle-linux",
+    "license": "Mostly GPL; Oracle is a trademark of Oracle"
+  },
+  {
+    "id": "oracle-9",
+    "name": "Oracle Linux",
+    "version": "9",
+    "family": "dnf",
+    "description": "Enterprise Linux 9 from Oracle.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#C74634",
+    "lxc": "oracle/9/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.oracle.com/linux/",
+    "source": "https://github.com/oracle/oracle-linux",
+    "license": "Mostly GPL; Oracle is a trademark of Oracle"
+  },
+  {
+    "id": "oracle-8",
+    "name": "Oracle Linux",
+    "version": "8",
+    "family": "dnf",
+    "description": "Enterprise Linux 8 from Oracle.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#C74634",
+    "lxc": "oracle/8/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.oracle.com/linux/",
+    "source": "https://github.com/oracle/oracle-linux",
+    "license": "Mostly GPL; Oracle is a trademark of Oracle"
+  },
+  {
+    "id": "amazon-2023",
+    "name": "Amazon Linux",
+    "version": "2023",
+    "family": "dnf",
+    "description": "The system used on AWS, for testing cloud software locally. x86_64 only.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#FF9900",
+    "lxc": "amazonlinux/2023/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://aws.amazon.com/linux/amazon-linux-2023/",
+    "source": "https://github.com/amazonlinux",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "openeuler",
+    "name": "openEuler",
+    "version": "24.03 LTS",
+    "family": "dnf",
+    "description": "Enterprise Linux from the OpenAtom Foundation.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#002FA7",
+    "lxc": "openeuler/24.03/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.openeuler.org/en/",
+    "source": "https://gitee.com/openeuler",
+    "license": "Mostly GPL and MulanPSL-2.0"
+  },
+  {
+    "id": "opensuse-tw",
+    "name": "openSUSE Tumbleweed",
+    "version": "rolling",
+    "family": "zypper",
+    "description": "Tested rolling release with the newest packages.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#73BA25",
+    "lxc": "opensuse/tumbleweed/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.opensuse.org",
+    "source": "https://code.opensuse.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "opensuse-16.1",
+    "name": "openSUSE Leap",
+    "version": "16.1",
+    "family": "zypper",
+    "description": "Stable openSUSE, built on SUSE Linux Enterprise.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#73BA25",
+    "lxc": "opensuse/16.1/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.opensuse.org",
+    "source": "https://code.opensuse.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "opensuse-16.0",
+    "name": "openSUSE Leap",
+    "version": "16.0",
+    "family": "zypper",
+    "description": "Previous openSUSE Leap release.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#73BA25",
+    "lxc": "opensuse/16.0/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.opensuse.org",
+    "source": "https://code.opensuse.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "void",
+    "name": "Void Linux",
+    "version": "rolling (glibc)",
+    "family": "xbps",
+    "description": "Independent rolling system with the fast xbps package manager and runit.",
+    "minFreeMb": 300,
+    "minRamMb": 512,
+    "color": "#478061",
+    "lxc": "voidlinux/current/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://voidlinux.org",
+    "source": "https://github.com/void-linux",
+    "license": "Mostly GPL",
+    "group": "Void Linux"
+  },
+  {
+    "id": "void-musl",
+    "name": "Void Linux",
+    "version": "rolling (musl)",
+    "family": "xbps",
+    "description": "Void built on musl libc: smaller and leaner.",
+    "minFreeMb": 250,
+    "minRamMb": 512,
+    "color": "#478061",
+    "lxc": "voidlinux/current/musl",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://voidlinux.org",
+    "source": "https://github.com/void-linux",
+    "license": "Mostly GPL",
+    "group": "Void Linux"
+  },
+  {
+    "id": "gentoo",
+    "name": "Gentoo",
+    "version": "rolling (OpenRC)",
+    "family": "emerge",
+    "description": "Source-based system: you compile everything, tuned to your device. Installing software takes a long time on a phone.",
+    "minFreeMb": 3000,
+    "minRamMb": 2048,
+    "color": "#54487A",
+    "lxc": "gentoo/current/openrc",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.gentoo.org",
+    "source": "https://gitweb.gentoo.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "alt-p11",
+    "name": "ALT Linux",
+    "version": "p11",
+    "family": "apt-rpm",
+    "description": "Russian distribution using apt on top of RPM.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#FFCC00",
+    "lxc": "alt/p11/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.altlinux.org",
+    "source": "https://git.altlinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "alt-sisyphus",
+    "name": "ALT Linux",
+    "version": "Sisyphus",
+    "family": "apt-rpm",
+    "description": "ALT Linux rolling development repository.",
+    "minFreeMb": 600,
+    "minRamMb": 1024,
+    "color": "#FFCC00",
+    "lxc": "alt/Sisyphus/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://www.altlinux.org",
+    "source": "https://git.altlinux.org",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "slackware-15",
+    "name": "Slackware",
+    "version": "15.0",
+    "family": "slackpkg",
+    "description": "The oldest maintained distribution, simple and traditional. x86_64 only.",
+    "minFreeMb": 1500,
+    "minRamMb": 1024,
+    "color": "#5C6BC0",
+    "lxc": "slackware/15.0/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://www.slackware.com",
+    "source": "https://git.slackware.nl",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "slackware-current",
+    "name": "Slackware",
+    "version": "current",
+    "family": "slackpkg",
+    "description": "Slackware development branch. x86_64 only.",
+    "minFreeMb": 1500,
+    "minRamMb": 1024,
+    "color": "#5C6BC0",
+    "lxc": "slackware/current/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://www.slackware.com",
+    "source": "https://git.slackware.nl",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "plamo",
+    "name": "Plamo Linux",
+    "version": "8.x",
+    "family": "plamo",
+    "description": "Japanese Slackware-style distribution. x86_64 only.",
+    "minFreeMb": 1000,
+    "minRamMb": 1024,
+    "color": "#E4007F",
+    "lxc": "plamo/8.x/default",
+    "abis": [
+      "x86_64"
+    ],
+    "website": "https://www.plamolinux.org",
+    "source": "https://github.com/plamolinux",
+    "license": "Mostly GPL"
+  },
+  {
+    "id": "busybox",
+    "name": "BusyBox",
+    "version": "1.38",
+    "family": "none",
+    "description": "A complete Unix toolbox in under 2 MB. No package manager: for learning and scripts.",
+    "minFreeMb": 10,
+    "minRamMb": 64,
+    "color": "#3D3D3D",
+    "lxc": "busybox/1.38.0/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://busybox.net",
+    "source": "https://git.busybox.net/busybox",
+    "license": "GPL-2.0"
+  },
+  {
+    "id": "nixos",
+    "name": "NixOS",
+    "version": "26.05",
+    "family": "nix",
+    "description": "Declarative, reproducible packages with nix (the same approach as Nix-on-Droid). Experimental under proot: the nix sandbox is off.",
+    "minFreeMb": 1500,
+    "minRamMb": 1536,
+    "color": "#5277C3",
+    "lxc": "nixos/26.05/default",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "website": "https://nixos.org",
+    "source": "https://github.com/NixOS/nixpkgs",
+    "license": "MIT (Nixpkgs)"
+  }
+]

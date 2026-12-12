@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- DroidLux desktop viewer: noVNC's RFB core plus touch, trackpad and keyboard handling for phones and TVs. -->
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
+#screen{position:fixed;inset:0}
+#pad{position:fixed;inset:0;display:none;touch-action:none}
+#cur{position:fixed;width:0;height:0;pointer-events:none;display:none;z-index:3;
+ border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:18px solid #fff;
+ transform:rotate(-30deg);transform-origin:0 0;filter:drop-shadow(0 0 1.5px #000)}
+#kb{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ccc;font:16px sans-serif}
+</style></head><body>
+<div id="screen"></div><div id="pad"></div><div id="cur"></div>
+<textarea id="kb" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+<div id="msg">Connecting…</div>
+<script type="module">
+import RFB from './core/rfb.js';
+import keysyms from './core/input/keysymdef.js';
+
+const q = new URLSearchParams(location.search);
+const rfb = new RFB(document.getElementById('screen'), 'ws://' + location.host + '/websockify',
+  { credentials: { password: q.get('pw') } });
+rfb.scaleViewport = true; rfb.resizeSession = false; rfb.focusOnClick = true;
+const msg = document.getElementById('msg');
+rfb.addEventListener('connect', () => { msg.style.display = 'none'; rfb.focus(); });
+rfb.addEventListener('disconnect', () => { msg.style.display = 'flex'; msg.textContent = 'Desktop disconnected. Reconnecting…';
+  setTimeout(() => location.reload(), 1500); });
+
+const K = { BackSpace: 0xff08, Tab: 0xff09, Return: 0xff0d, Escape: 0xff1b, Delete: 0xffff, Home: 0xff50, Left: 0xff51,
+  Up: 0xff52, Right: 0xff53, Down: 0xff54, PageUp: 0xff55, PageDown: 0xff56, End: 0xff57, Insert: 0xff63,
+  F1: 0xffbe, Shift: 0xffe1, Ctrl: 0xffe3, Alt: 0xffe9, Super: 0xffeb };
+for (let i = 2; i <= 12; i++) K['F' + i] = 0xffbe + i - 1;
+const latched = { Ctrl: false, Alt: false, Super: false, Shift: false };
+
+function press(ks) {
+  const mods = Object.keys(latched).filter(m => latched[m]);
+  mods.forEach(m => rfb.sendKey(K[m], null, true));
+  rfb.sendKey(ks);
+  mods.forEach(m => { rfb.sendKey(K[m], null, false); latched[m] = false; });
+  if (mods.length) window.DroidLux?.onModifiers?.('');
+}
+
+// ---- soft keyboard: a hidden textarea; diff its value to get typed text and backspaces ----
+const kb = document.getElementById('kb');
+const BASE = '  ';
+function resetKb() { kb.value = BASE; kb.setSelectionRange(BASE.length, BASE.length); }
+resetKb();
+kb.addEventListener('input', () => {
+  const v = kb.value;
+  if (v.length < BASE.length) for (let i = v.length; i < BASE.length; i++) press(K.BackSpace);
+  else for (const ch of v.slice(BASE.length)) press(ch === '\n' ? K.Return : keysyms.lookup(ch.codePointAt(0)));
+  resetKb();
+});
+kb.addEventListener('keydown', e => {
+  const name = { Enter: 'Return', Backspace: 'BackSpace', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up',
+    ArrowDown: 'Down' }[e.key] || e.key;
+  if (K[name] && name.length > 1 && !['Shift', 'Ctrl', 'Alt', 'Super'].includes(name)) { e.preventDefault(); press(K[name]); }
+  else if ((e.ctrlKey || e.altKey) && e.key.length === 1) { e.preventDefault();
+    if (e.ctrlKey) latched.Ctrl = true; if (e.altKey) latched.Alt = true; press(keysyms.lookup(e.key.codePointAt(0))); }
+});
+
+// ---- trackpad mode: relative cursor, tap = click, two-finger tap = right click, two-finger drag = scroll ----
+const pad = document.getElementById('pad'), cur = document.getElementById('cur');
+let mode = 'touch', cx = 0, cy = 0, buttons = 0;
+function canvas() { return document.querySelector('#screen canvas'); }
+function fb() { const c = canvas(); return c ? { w: c.width, h: c.height, r: c.getBoundingClientRect() } : null; }
+function send(mask) { const f = fb(); if (!f || !rfb._sock) return;
+  RFB.messages.pointerEvent(rfb._sock, Math.round(cx), Math.round(cy), mask); }
+function drawCursor() { const f = fb(); if (!f) return;
+  cur.style.left = (f.r.left + cx * f.r.width / f.w) + 'px'; cur.style.top = (f.r.top + cy * f.r.height / f.h) + 'px'; }
+function click(btn) { send(buttons | btn); send(buttons); }
+
+const touches = new Map(); let start = 0, moved = 0, lastTap = 0, dragging = false, scrollAcc = 0, maxFingers = 0;
+pad.addEventListener('pointerdown', e => {
+  pad.setPointerCapture(e.pointerId);
+  if (e.pointerType === 'mouse') { mouse(e); return; }
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  maxFingers = Math.max(maxFingers, touches.size);
+  if (touches.size === 1) { start = Date.now(); moved = 0;
+    if (start - lastTap < 280) { dragging = true; buttons = 1; send(buttons); } }
+});
+pad.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { mouse(e); return; }
+  const t = touches.get(e.pointerId); if (!t) return;
+  const dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  const f = fb(); if (!f) return;
+  if (touches.size >= 2) { scrollAcc += dy / touches.size;
+    while (Math.abs(scrollAcc) > 24) { const b = scrollAcc > 0 ? 16 : 8; click(b); scrollAcc -= Math.sign(scrollAcc) * 24; } return; }
+  const speed = 1.6 * (f.w / f.r.width) * (1 + Math.min(Math.hypot(dx, dy) / 25, 1.5));
+  cx = Math.max(0, Math.min(f.w - 1, cx + dx * speed)); cy = Math.max(0, Math.min(f.h - 1, cy + dy * speed));
+  send(buttons); drawCursor();
+});
+function up(e) {
+  if (e.pointerType === 'mouse') { mouse(e); return; }
+  touches.delete(e.pointerId);
+  if (touches.size > 0) return;
+  const tap = Date.now() - start < 250 && moved < 12;
+  if (dragging) { dragging = false; buttons = 0; send(0); }
+  else if (tap && maxFingers >= 3) click(2);
+  else if (tap && maxFingers === 2) click(4);
+  else if (tap) { click(1); lastTap = Date.now(); }
+  maxFingers = 0; scrollAcc = 0;
+}
+pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+
+// A real mouse on the pad: absolute position, all buttons, wheel.
+function mouse(e) { const f = fb(); if (!f) return;
+  cx = (e.clientX - f.r.left) * f.w / f.r.width; cy = (e.clientY - f.r.top) * f.h / f.r.height;
+  const b = e.buttons; buttons = (b & 1 ? 1 : 0) | (b & 4 ? 2 : 0) | (b & 2 ? 4 : 0); send(buttons); cur.style.display = 'none'; }
+pad.addEventListener('wheel', e => { e.preventDefault(); click(e.deltaY > 0 ? 16 : 8); }, { passive: false });
+pad.addEventListener('contextmenu', e => e.preventDefault());
+
+// ---- called from the app's toolbar ----
+window.dl = {
+  key(name) { press(K[name] ?? keysyms.lookup(name.codePointAt(0))); },
+  latch(name, on) { latched[name] = on; },
+  keyboard() { kb.focus(); resetKb(); },
+  hideKeyboard() { kb.blur(); rfb.focus(); },
+  ctrlAltDel() { rfb.sendCtrlAltDel(); },
+  setMode(m) { mode = m; const tp = m === 'trackpad'; pad.style.display = tp ? 'block' : 'none';
+    cur.style.display = tp ? 'block' : 'none'; rfb.viewOnly = false;
+    if (tp) { const f = fb(); if (f) { cx = f.w / 2; cy = f.h / 2; drawCursor(); } } },
+  paste(text) { rfb.clipboardPasteFrom(text); },
+  // From the app's native input (external mouse, keyboard, controller). x, y are CSS pixels in the page.
+  mouse(x, y, m) { const f = fb(); if (!f) return;
+    cx = Math.max(0, Math.min(f.w - 1, (x - f.r.left) * f.w / f.r.width));
+    cy = Math.max(0, Math.min(f.h - 1, (y - f.r.top) * f.h / f.r.height));
+    buttons = m; send(m); cur.style.display = 'none'; },
+  move(dx, dy) { const f = fb(); if (!f) return; const s = f.w / f.r.width;
+    cx = Math.max(0, Math.min(f.w - 1, cx + dx * s)); cy = Math.max(0, Math.min(f.h - 1, cy + dy * s));
+    send(buttons); cur.style.display = 'block'; drawCursor(); },
+  // Touch mode from the app: the pointer jumps to the finger; the arrow shows where it is.
+  touch(x, y, m) { this.mouse(x, y, m); cur.style.display = 'block'; drawCursor(); },
+  button(m) { buttons = m; send(m); },
+  rawKey(ks, down) { rfb.sendKey(ks, null, down); },
+};
+window.addEventListener('resize', drawCursor);
+dl.setMode(q.get('mode') || 'touch');
+</script></body></html>

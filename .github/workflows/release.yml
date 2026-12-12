@@ -1,0 +1,46 @@
+# Builds and publishes a release when a tag such as v0.3.0 is pushed.
+# It publishes to the repository it runs in, so a fork's releases stay in the fork.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - run: python3 scripts/fetch_proot.py
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DROIDLUX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "DROIDLUX_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        env:
+          DROIDLUX_KEYSTORE_PASSWORD: ${{ secrets.DROIDLUX_KEYSTORE_PASSWORD }}
+          DROIDLUX_KEY_ALIAS: ${{ secrets.DROIDLUX_KEY_ALIAS }}
+          DROIDLUX_KEY_PASSWORD: ${{ secrets.DROIDLUX_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease :app:assembleDebug
+      - name: Collect APKs
+        run: |
+          mkdir out
+          tag="${GITHUB_REF_NAME}"
+          if [ -n "$DROIDLUX_KEYSTORE" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "out/DroidLux-$tag.apk"
+          else
+            # No signing key in this repository: publish the debug build so the release can still be installed.
+            cp app/build/outputs/apk/debug/app-debug.apk "out/DroidLux-$tag-debug.apk"
+          fi
+          (cd out && sha256sum *.apk > SHA256SUMS)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

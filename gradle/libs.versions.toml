@@ -1,0 +1,27 @@
+[versions]
+agp = "9.3.3"
+kotlin-compose = "2.4.21"
+compose-bom = "2026.09.00"
+activity = "1.13.0"
+backdrop = "2.0.0"
+termux = "v0.118.3"
+commons-compress = "1.28.0"
+xz = "1.12"
+junit = "4.13.2"
+json = "20260814"
+
+[libraries]
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-icons = { module = "androidx.compose.material:material-icons-extended" }
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
+termux-terminal-view = { module = "com.github.termux.termux-app:terminal-view", version.ref = "termux" }
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+xz = { module = "org.tukaani:xz", version.ref = "xz" }
+junit = { module = "junit:junit", version.ref = "junit" }
+json = { module = "org.json:json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin-compose" }

@@ -1,0 +1,1 @@
+A full Linux system with a desktop on Android, without root

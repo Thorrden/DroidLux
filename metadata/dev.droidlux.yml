@@ -1,0 +1,31 @@
+# Draft build recipe for fdroiddata (https://gitlab.com/fdroid/fdroiddata). See RELEASING.md before submitting.
+Categories:
+  - System
+  - Development
+License: Apache-2.0
+AuthorName: Thorrden
+SourceCode: https://github.com/OWNER/DroidLux
+IssueTracker: https://github.com/OWNER/DroidLux/issues
+Changelog: https://github.com/OWNER/DroidLux/blob/HEAD/CHANGELOG.md
+
+AutoName: DroidLux
+
+RepoType: git
+Repo: https://github.com/OWNER/DroidLux.git
+
+Builds:
+  - versionName: 0.3.0
+    versionCode: 3
+    commit: v0.3.0
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y python3 curl
+    gradle:
+      - yes
+    prebuild: python3 ../scripts/fetch_proot.py
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.3.0
+CurrentVersionCode: 3
