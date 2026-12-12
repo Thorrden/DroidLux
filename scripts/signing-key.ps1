@@ -15,7 +15,7 @@ function Find-Keytool {
 }
 
 $form = New-Object Windows.Forms.Form -Property @{
-    Text = 'DroidLux signing key'; Width = 560; Height = 600; StartPosition = 'CenterScreen'
+    Text = 'DroidLux signing key'; Width = 560; Height = 680; StartPosition = 'CenterScreen'
     FormBorderStyle = 'FixedDialog'; MaximizeBox = $false; Font = New-Object Drawing.Font('Segoe UI', 10)
 }
 $y = 16
