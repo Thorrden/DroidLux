@@ -17,7 +17,7 @@ Repo: https://github.com/Thorrden/DroidLux.git
 Builds:
   - versionName: 0.3.0
     versionCode: 3
-    commit: v0.3.0
+    commit: 0062ca3f0a516950d069ef41d3fe822f82dfed6d
     subdir: app
     sudo:
       - apt-get update
