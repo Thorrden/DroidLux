@@ -14,6 +14,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
@@ -53,6 +55,15 @@ object Installer {
     private const val MARKER = ".droidlux-ok"
 
     fun isInstalled(ctx: Context, id: String) = File(Proot.distrosDir(ctx), "$id/$MARKER").exists()
+
+    private fun appsFile(ctx: Context, id: String) = File(Proot.distrosDir(ctx), "$id/apps.txt")
+    /** Software DroidLux installed into system [id]. */
+    fun installedApps(ctx: Context, id: String): Set<String> =
+        runCatching { appsFile(ctx, id).readLines().filter { it.isNotBlank() }.toSet() }.getOrDefault(emptySet()) +
+            listOfNotNull("xfce".takeIf { Sessions.hasDesktop(ctx, id) }) // also when installed before DroidLux kept a list
+
+    /** One package manager run at a time: a second install waits instead of failing on the package lock. */
+    private val packages = Mutex()
     fun sizeOf(ctx: Context, id: String) = Fs.treeSize(File(Proot.distrosDir(ctx), id))
 
     fun online(ctx: Context): Boolean {
@@ -94,10 +105,10 @@ object Installer {
     val busy get() = jobs.value.values.any { it.running }
 
     /**
-     * Installs [d]. A [full] install opens in the desktop and goes on to install it (in the background, as its own
-     * job); a minimal one is the base system and opens in the terminal.
+     * Installs [d]. A [full] install opens in the desktop and goes on to install it and then the apps in [kit]
+     * (in the background, each as its own job); a minimal one is the base system and opens in the terminal.
      */
-    fun install(ctx: Context, d: Distro, full: Boolean = true) {
+    fun install(ctx: Context, d: Distro, full: Boolean = true, kit: List<String> = emptyList()) {
         if (!start(ctx, d.id, "${d.name} ${d.version}" + if (full) "" else " (minimal)", "Checking device")) return
         scope.launch {
             val dir = File(Proot.distrosDir(ctx), d.id)
@@ -135,7 +146,14 @@ object Installer {
                 File(dir, MARKER).writeText(d.version)
                 BootConfig.save(ctx, d.id, BootConfig.load(ctx, d.id).copy(startMode = if (full) "desktop" else "terminal"))
                 set(d.id) { it.copy(step = if (full) "Ready · installing the desktop next" else "Ready", running = false, progress = 1f) }
-                if (full) Catalog.apps(ctx).firstOrNull { it.id == "xfce" }?.let { installApp(ctx, d, it) }
+                if (full) {
+                    val apps = Catalog.apps(ctx)
+                    // The desktop first, then the kit one by one; a failed app doesn't stop the rest.
+                    val queue = (listOf("xfce") + kit).mapNotNull { id -> apps.firstOrNull { it.id == id } }
+                    val mine = queue.filter { a -> a.install.containsKey(d.family) && start(ctx, "app:${a.id}", "${a.name} on ${d.name}", "Waiting") }
+                    finish(ctx) // the system shows as installed while its apps arrive
+                    mine.forEach { a -> runApp(ctx, d, a) }
+                }
             } catch (e: Throwable) {
                 Fs.deleteTree(dir) // roll back so a half-installed system never shows as installed
                 fail(ctx, d.id, e)
@@ -165,11 +183,19 @@ object Installer {
 
     /** Installs [app] into the installed system [d]; output goes to the job log. */
     fun installApp(ctx: Context, d: Distro, app: LinuxApp) {
+        if (!app.install.containsKey(d.family)) return
+        if (!start(ctx, "app:${app.id}", "${app.name} on ${d.name}", "Waiting")) return
+        scope.launch { runApp(ctx, d, app) }
+    }
+
+    private suspend fun runApp(ctx: Context, d: Distro, app: LinuxApp) {
         val key = "app:${app.id}"
         val cmd = app.install[d.family] ?: return
-        if (!start(ctx, key, "${app.name} on ${d.name}", "Installing")) return
-        scope.launch {
+        if (jobs.value[key]?.running != true) return
+        if (packages.isLocked) step(key, "Waiting for the other install to finish")
+        packages.withLock {
             try {
+                step(key, "Installing")
                 if (!online(ctx)) throw UserFacing("You're offline. Software downloads from ${d.name}'s mirrors; connect and try again.")
                 val limit = BootConfig.load(ctx, d.id).storageLimitMb
                 if (limit > 0 && sizeOf(ctx, d.id) / (1024 * 1024) + app.sizeMb > limit)
@@ -177,7 +203,9 @@ object Installer {
                 val free = StatFs(ctx.filesDir.path).availableBytes / (1024 * 1024)
                 if (app.sizeMb > 0 && free < app.sizeMb * 1.3)
                     throw UserFacing("Not enough free space: ${app.name} needs about ${app.sizeMb} MB, $free MB is free.")
-                val full = listOfNotNull(refresh[d.family], cmd).joinToString(" && ")
+                // The helper makes programs work as fake root under proot (VLC's root check, Chromium's sandbox).
+                val full = listOfNotNull(refresh[d.family], "( $cmd )", "(/usr/local/bin/droidlux-postinstall || true)").joinToString(" && ")
+                Sessions.installHelpers(ctx, Proot.rootfs(ctx, d.id))
                 var code = 0
                 for (attempt in 1..MAX_TRIES) {
                     if (attempt > 1) {
@@ -197,7 +225,8 @@ object Installer {
                     (Importer.explainOutput(jobs.value[key]?.log.orEmpty()) ?: "The installer stopped with exit code $code.") +
                         " DroidLux tried to repair it $MAX_TRIES times.",
                 )
-                set(key) { it.copy(step = "Installed", running = false) }
+                appsFile(ctx, d.id).appendText("${app.id}\n")
+                set(key) { it.copy(step = if (app.runs == "desktop") "Installed · in the desktop's app menu" else "Installed", running = false) }
             } catch (e: Throwable) {
                 fail(ctx, key, e)
             }
@@ -273,8 +302,9 @@ object Installer {
                 val size = fileSize(ctx, uri)
                 log(IMPORT, "File: $name (${size?.let { "${it / (1024 * 1024)} MB" } ?: "size unknown"})")
                 val free = StatFs(ctx.filesDir.path).availableBytes
-                if (size != null && free < size * 3)
-                    throw UserFacing("Not enough free space. Unpacking needs about ${size * 3 / (1024 * 1024)} MB; ${free / (1024 * 1024)} MB is free.")
+                // Images are compressed about 3:1; an ISO is also copied once before unpacking.
+                if (size != null && free < size * 4)
+                    throw UserFacing("Not enough free space. Unpacking needs about ${size * 4 / (1024 * 1024)} MB; ${free / (1024 * 1024)} MB is free.")
 
                 val raw = ctx.contentResolver.openInputStream(uri) ?: throw UserFacing("DroidLux couldn't open that file.")
                 CountingStream(raw).use { counted ->
@@ -282,6 +312,10 @@ object Installer {
                     val kind = Importer.detect(peek(buf))
                     log(IMPORT, "Detected: ${kind.label}")
                     Importer.explain(kind)?.let { throw UserFacing(it) }
+                    if (kind == Importer.Kind.Iso || kind == Importer.Kind.Squashfs) {
+                        unpackImage(ctx, kind, buf, size, counted, File(dir, "rootfs").apply { mkdirs() })
+                        return@use
+                    }
                     val tar = when (kind) {
                         Importer.Kind.Gzip -> GZIPInputStream(buf, 1 shl 16)
                         Importer.Kind.Xz -> XZCompressorInputStream(buf)
@@ -328,6 +362,86 @@ object Installer {
             finish(ctx)
         }
     }
+
+    /** What each package manager calls 7-Zip and squashfs-tools-ng (whose sqfs2tar turns a SquashFS into a tar stream). */
+    private val IMAGE_TOOLS = mapOf(
+        "apt" to "DEBIAN_FRONTEND=noninteractive apt-get install -y p7zip-full squashfs-tools-ng",
+        "apk" to "apk add 7zip squashfs-tools-ng",
+        "pacman" to "pacman -S --noconfirm --needed 7zip squashfs-tools-ng",
+        "dnf" to "dnf install -y p7zip p7zip-plugins squashfs-tools-ng",
+    )
+
+    /**
+     * Unpacks a live ISO or a SquashFS image into [root]. Android has no tools for these, so DroidLux borrows an
+     * installed system: 7-Zip lists and extracts the ISO, sqfs2tar streams each SquashFS layer out as a tar, and
+     * DroidLux's own tar extractor writes it (hard links included, which proot can't create).
+     */
+    private suspend fun unpackImage(ctx: Context, kind: Importer.Kind, input: InputStream, size: Long?, counted: CountingStream, root: File) {
+        val what = if (kind == Importer.Kind.Iso) "an ISO" else "a SquashFS image"
+        val helper = Catalog.installed(ctx).filter { it.family in IMAGE_TOOLS }.minByOrNull { IMAGE_TOOLS.keys.indexOf(it.family) }
+            ?: throw UserFacing("To open $what, DroidLux borrows unpacking tools from a Linux system you already have. " +
+                "Install Ubuntu, Debian, Alpine, Arch or Fedora first, then try again.")
+        val work = File(ctx.cacheDir, "image-work").apply { Fs.deleteTree(this); mkdirs() }
+        try {
+            step(IMPORT, "Copying the image")
+            val img = File(work, if (kind == Importer.Kind.Iso) "in.iso" else "layer0.sfs")
+            img.outputStream().use { out ->
+                val b = ByteArray(1 shl 16)
+                var last = 0L
+                while (true) {
+                    val n = input.read(b); if (n < 0) break
+                    out.write(b, 0, n)
+                    if (size != null && counted.count - last > 4 shl 20) { last = counted.count; set(IMPORT) { it.copy(progress = (counted.count.toFloat() / size).coerceAtMost(1f)) } }
+                }
+            }
+            log(IMPORT, "Unpacking with tools from ${helper.name}")
+            if (helperRun(ctx, helper, work, "command -v sqfs2tar && (command -v 7z || command -v 7zz)") != 0) {
+                step(IMPORT, "Adding unpacking tools to ${helper.name}")
+                if (!online(ctx)) throw UserFacing("To open $what, DroidLux adds 7-Zip and squashfs-tools-ng to ${helper.name} once. That needs an internet connection.")
+                val code = helperRun(ctx, helper, work, listOfNotNull(refresh[helper.family], IMAGE_TOOLS.getValue(helper.family)).joinToString(" && "))
+                if (code != 0) throw UserFacing("Couldn't add the unpacking tools to ${helper.name} (exit code $code). The log has the details.")
+            }
+            val layers = if (kind == Importer.Kind.Squashfs) listOf("layer0.sfs") else {
+                step(IMPORT, "Looking inside the ISO")
+                val files = mutableListOf<String>()
+                helperRun(ctx, helper, work, "Z=\$(command -v 7z || command -v 7zz); \"\$Z\" l -tiso -ba -slt /dlx/in.iso | sed -n 's/^Path = //p'", quiet = true) { files += it.trim() }
+                log(IMPORT, "${files.size} files in the ISO")
+                Importer.explainIso(files)?.let { throw UserFacing(it) }
+                val picks = Importer.isoLayers(files)
+                log(IMPORT, "Root filesystem: ${picks.joinToString(" + ")}")
+                picks.mapIndexed { i, p ->
+                    step(IMPORT, "Extracting ${p.substringAfterLast('/')}")
+                    val code = helperRun(ctx, helper, work,
+                        "Z=\$(command -v 7z || command -v 7zz); \"\$Z\" e -tiso -y -o/dlx/x /dlx/in.iso '$p' >/dev/null && mv '/dlx/x/${p.substringAfterLast('/')}' /dlx/layer$i.sfs")
+                    if (code != 0) throw UserFacing("Couldn't extract $p from the ISO (exit code $code).")
+                    "layer$i.sfs"
+                }.also { File(work, "in.iso").delete() } // frees the space for unpacking
+            }
+            for ((i, layer) in layers.withIndex()) {
+                step(IMPORT, "Unpacking the system" + if (layers.size > 1) " (layer ${i + 1} of ${layers.size})" else "")
+                val cfg = BootConfig.load(ctx, helper.id).copy(binds = "${work.path}:/dlx")
+                val p = Proot.env(ctx, ProcessBuilder(Proot.command(ctx, helper.id, "sqfs2tar /dlx/$layer", cfg = cfg, asRoot = true))).start()
+                p.outputStream.close()
+                kotlin.concurrent.thread(isDaemon = true) { p.errorStream.bufferedReader().forEachLine { log(IMPORT, it) } }
+                p.inputStream.buffered(1 shl 16).use { extract(it, root) }
+                val code = p.waitFor()
+                if (code != 0) log(IMPORT, "sqfs2tar exit code $code (special files like device nodes are skipped)")
+                File(work, layer).delete()
+            }
+        } finally {
+            Fs.deleteTree(work)
+        }
+    }
+
+    /** Runs [cmd] as root in [helper] with [work] at /dlx; logs the output unless [quiet]. */
+    private suspend fun helperRun(ctx: Context, helper: Distro, work: File, cmd: String, quiet: Boolean = false, onLine: (String) -> Unit = {}): Int =
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            val cfg = BootConfig.load(ctx, helper.id).copy(binds = "${work.path}:/dlx")
+            val p = Proot.env(ctx, ProcessBuilder(Proot.command(ctx, helper.id, cmd, cfg = cfg, asRoot = true)).redirectErrorStream(true)).start()
+            p.outputStream.close()
+            p.inputStream.bufferedReader().forEachLine { onLine(it); if (!quiet) log(IMPORT, it) }
+            p.waitFor()
+        }
 
     private fun peek(s: BufferedInputStream): ByteArray {
         s.mark(Importer.HEAD + 1)

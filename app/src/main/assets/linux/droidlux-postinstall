@@ -1,0 +1,13 @@
+#!/bin/sh
+# Run by DroidLux after it installs software. Under proot everything runs as a fake root without a kernel
+# sandbox, so a few programs need a nudge: VLC refuses to run as root, Chromium-based apps need --no-sandbox.
+[ -f /usr/bin/vlc ] && grep -q geteuid /usr/bin/vlc && sed -i 's/geteuid/getppid/' /usr/bin/vlc
+for f in /usr/share/applications/*.desktop; do
+  [ -f "$f" ] || continue
+  case "$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$f" | head -n 1)" in
+    *chromium*|*chrome*|*electron*|code|*/code|codium|*/codium|*brave*|*obsidian*)
+      grep -q -- '--no-sandbox' "$f" || sed -i 's|^\(Exec=[^ ]*\)|\1 --no-sandbox|' "$f" ;;
+  esac
+done
+command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications
+exit 0

@@ -2,7 +2,7 @@
   {
     "id": "xfce",
     "name": "XFCE desktop",
-    "category": "Desktop",
+    "category": "System",
     "description": "Full Linux desktop, opens fullscreen inside DroidLux.",
     "website": "https://xfce.org",
     "source": "https://gitlab.xfce.org/xfce",
@@ -404,9 +404,9 @@
     "minRamMb": 2048,
     "weight": "heavy",
     "runs": "desktop",
-    "notes": "Needs the XFCE desktop. Ubuntu's own package is a snap, so DroidLux uses the Mozilla team PPA.",
+    "notes": "Ubuntu's own Firefox is a Snap, which can't run here, so DroidLux uses Mozilla's package instead.",
     "install": {
-      "apt": "apt-get install -y software-properties-common && add-apt-repository -y ppa:mozillateam/ppa && printf 'Package: firefox*\\nPin: release o=LP-PPA-mozillateam\\nPin-Priority: 1001\\n' > /etc/apt/preferences.d/mozilla-firefox && apt-get update && apt-get install -y firefox",
+      "apt": ". /etc/os-release; if [ \"$ID\" = ubuntu ]; then apt-get install -y software-properties-common && add-apt-repository -y ppa:mozillateam/ppa && printf 'Package: firefox*\\nPin: release o=LP-PPA-mozillateam\\nPin-Priority: 1001\\n' > /etc/apt/preferences.d/mozilla-firefox && apt-get update && apt-get install -y firefox; else apt-get install -y firefox-esr; fi",
       "apk": "apk add firefox",
       "pacman": "pacman -S --noconfirm --needed firefox",
       "dnf": "dnf install -y firefox",
@@ -418,38 +418,42 @@
     "id": "chromium",
     "name": "Chromium",
     "category": "Internet",
-    "description": "Open-source browser behind Chrome.",
+    "description": "The open-source browser behind Chrome.",
     "website": "https://www.chromium.org",
     "source": "https://chromium.googlesource.com/chromium/src",
     "license": "BSD-3-Clause",
-    "sizeMb": 300,
+    "sizeMb": 450,
     "minRamMb": 2048,
     "weight": "heavy",
     "runs": "desktop",
-    "notes": "Needs the XFCE desktop. Start it with --no-sandbox under proot. Not offered on Ubuntu (snap only).",
+    "notes": "Starts without Chrome's sandbox, which needs kernel features apps don't get on Android. Ubuntu's own Chromium is a Snap, so DroidLux uses the xtradeb package there.",
     "install": {
+      "apt": ". /etc/os-release; if [ \"$ID\" = ubuntu ]; then apt-get install -y software-properties-common && add-apt-repository -y ppa:xtradeb/apps && apt-get update; fi; apt-get install -y chromium",
       "apk": "apk add chromium",
       "pacman": "pacman -S --noconfirm --needed chromium",
-      "dnf": "dnf install -y chromium"
+      "dnf": "dnf install -y chromium",
+      "zypper": "zypper --non-interactive install chromium"
     }
   },
   {
     "id": "thunderbird",
     "name": "Thunderbird",
     "category": "Internet",
-    "description": "Email and calendar.",
+    "description": "Email, calendar and news reader from Mozilla.",
     "website": "https://www.thunderbird.net",
     "source": "https://hg.mozilla.org/comm-central",
     "license": "MPL-2.0",
-    "sizeMb": 250,
-    "minRamMb": 2048,
+    "sizeMb": 300,
+    "minRamMb": 1024,
     "weight": "medium",
     "runs": "desktop",
-    "notes": "Needs the XFCE desktop.",
+    "notes": "",
     "install": {
+      "apt": ". /etc/os-release; if [ \"$ID\" = ubuntu ]; then apt-get install -y software-properties-common && add-apt-repository -y ppa:mozillateam/ppa && printf 'Package: thunderbird*\\nPin: release o=LP-PPA-mozillateam\\nPin-Priority: 1001\\n' > /etc/apt/preferences.d/mozilla-thunderbird && apt-get update; fi; apt-get install -y thunderbird",
       "apk": "apk add thunderbird",
       "pacman": "pacman -S --noconfirm --needed thunderbird",
-      "dnf": "dnf install -y thunderbird"
+      "dnf": "dnf install -y thunderbird",
+      "zypper": "zypper --non-interactive install MozillaThunderbird"
     }
   },
   {
@@ -544,11 +548,11 @@
     "minRamMb": 1024,
     "weight": "medium",
     "runs": "desktop",
-    "notes": "Needs the XFCE desktop. No sound yet: DroidLux has no audio bridge.",
+    "notes": "VLC normally refuses to run as root; DroidLux patches that check after installing it.",
     "install": {
       "apt": "apt-get install -y vlc",
-      "apk": "apk add vlc",
-      "pacman": "pacman -S --noconfirm --needed vlc",
+      "apk": "apk add vlc vlc-qt",
+      "pacman": "pacman -S --noconfirm --needed vlc vlc-plugins-all",
       "dnf": "dnf install -y vlc"
     }
   },
@@ -575,7 +579,7 @@
   {
     "id": "synaptic",
     "name": "Synaptic",
-    "category": "Desktop",
+    "category": "System",
     "description": "Graphical package manager: browse, install and remove any of the system's software.",
     "website": "https://www.nongnu.org/synaptic/",
     "source": "https://github.com/mvo5/synaptic",
@@ -633,7 +637,7 @@
   },
   {
     "id": "evince",
-    "name": "Evince",
+    "name": "Document Viewer (Evince)",
     "category": "Office",
     "description": "PDF and document viewer.",
     "website": "https://apps.gnome.org/Evince/",
@@ -1191,6 +1195,1517 @@
       "apt": "apt-get install -y postgresql",
       "pacman": "pacman -S --noconfirm --needed postgresql",
       "dnf": "dnf install -y postgresql-server"
+    }
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "category": "AI",
+    "description": "Download and chat with open AI models (Llama, Gemma, Qwen, Mistral) on the device, offline.",
+    "website": "https://ollama.com",
+    "source": "https://github.com/ollama/ollama",
+    "license": "MIT",
+    "sizeMb": 1500,
+    "minRamMb": 4096,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "Start it with: ollama serve &  then chat with: ollama run gemma3:1b. Phones handle small models (1-4B) best; larger ones need a lot of RAM.",
+    "install": {
+      "apt": "apt-get install -y curl ca-certificates zstd && curl -fsSL https://ollama.com/install.sh | sh",
+      "dnf": "dnf install -y curl zstd && curl -fsSL https://ollama.com/install.sh | sh",
+      "pacman": "pacman -S --noconfirm --needed ollama"
+    }
+  },
+  {
+    "id": "llama-cpp",
+    "name": "llama.cpp",
+    "category": "AI",
+    "description": "Fast local AI model runner with a built-in chat web page. Built from source for your CPU.",
+    "website": "https://github.com/ggml-org/llama.cpp",
+    "source": "https://github.com/ggml-org/llama.cpp",
+    "license": "MIT",
+    "sizeMb": 600,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "browser",
+    "notes": "Try: llama-server -hf ggml-org/gemma-3-1b-it-GGUF  then open http://127.0.0.1:8080. Building takes a while on a phone.",
+    "install": {
+      "apt": "apt-get install -y git cmake build-essential libcurl4-openssl-dev && rm -rf /opt/llama.cpp && git clone --depth 1 https://github.com/ggml-org/llama.cpp /opt/llama.cpp && cmake -S /opt/llama.cpp -B /opt/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=ON && cmake --build /opt/llama.cpp/build -j$(nproc) --target llama-cli llama-server && ln -sf /opt/llama.cpp/build/bin/llama-cli /opt/llama.cpp/build/bin/llama-server /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed git cmake base-devel curl && rm -rf /opt/llama.cpp && git clone --depth 1 https://github.com/ggml-org/llama.cpp /opt/llama.cpp && cmake -S /opt/llama.cpp -B /opt/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=ON && cmake --build /opt/llama.cpp/build -j$(nproc) --target llama-cli llama-server && ln -sf /opt/llama.cpp/build/bin/llama-cli /opt/llama.cpp/build/bin/llama-server /usr/local/bin/",
+      "dnf": "dnf install -y git cmake gcc gcc-c++ make libcurl-devel && rm -rf /opt/llama.cpp && git clone --depth 1 https://github.com/ggml-org/llama.cpp /opt/llama.cpp && cmake -S /opt/llama.cpp -B /opt/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=ON && cmake --build /opt/llama.cpp/build -j$(nproc) --target llama-cli llama-server && ln -sf /opt/llama.cpp/build/bin/llama-cli /opt/llama.cpp/build/bin/llama-server /usr/local/bin/",
+      "apk": "apk add git cmake build-base curl-dev linux-headers && rm -rf /opt/llama.cpp && git clone --depth 1 https://github.com/ggml-org/llama.cpp /opt/llama.cpp && cmake -S /opt/llama.cpp -B /opt/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=ON && cmake --build /opt/llama.cpp/build -j$(nproc) --target llama-cli llama-server && ln -sf /opt/llama.cpp/build/bin/llama-cli /opt/llama.cpp/build/bin/llama-server /usr/local/bin/"
+    }
+  },
+  {
+    "id": "open-webui",
+    "name": "Open WebUI",
+    "category": "AI",
+    "description": "A ChatGPT-style web interface for local models from Ollama or llama.cpp.",
+    "website": "https://openwebui.com",
+    "source": "https://github.com/open-webui/open-webui",
+    "license": "BSD-3-Clause",
+    "sizeMb": 2500,
+    "minRamMb": 3072,
+    "weight": "heavy",
+    "runs": "browser",
+    "notes": "Start it with: open-webui serve  then open http://127.0.0.1:8080 in a browser. Needs Python 3.11 or 3.12.",
+    "install": {
+      "apt": "apt-get install -y python3 python3-venv python3-dev build-essential && python3 -m venv /opt/open-webui && /opt/open-webui/bin/pip install --upgrade pip && /opt/open-webui/bin/pip install open-webui && ln -sf /opt/open-webui/bin/open-webui /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed python base-devel && python3 -m venv /opt/open-webui && /opt/open-webui/bin/pip install --upgrade pip && /opt/open-webui/bin/pip install open-webui && ln -sf /opt/open-webui/bin/open-webui /usr/local/bin/",
+      "dnf": "dnf install -y python3 python3-devel gcc gcc-c++ && python3 -m venv /opt/open-webui && /opt/open-webui/bin/pip install --upgrade pip && /opt/open-webui/bin/pip install open-webui && ln -sf /opt/open-webui/bin/open-webui /usr/local/bin/"
+    }
+  },
+  {
+    "id": "whisper-cpp",
+    "name": "whisper.cpp",
+    "category": "AI",
+    "description": "Speech to text on the device with OpenAI's Whisper models.",
+    "website": "https://github.com/ggml-org/whisper.cpp",
+    "source": "https://github.com/ggml-org/whisper.cpp",
+    "license": "MIT",
+    "sizeMb": 400,
+    "minRamMb": 1024,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "Get a model with: sh /opt/whisper.cpp/models/download-ggml-model.sh base.en  then: whisper-cli -m /opt/whisper.cpp/models/ggml-base.en.bin -f audio.wav",
+    "install": {
+      "apt": "apt-get install -y git cmake build-essential libcurl4-openssl-dev && rm -rf /opt/whisper.cpp && git clone --depth 1 https://github.com/ggml-org/whisper.cpp /opt/whisper.cpp && cmake -S /opt/whisper.cpp -B /opt/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/whisper.cpp/build -j$(nproc) --target whisper-cli && ln -sf /opt/whisper.cpp/build/bin/whisper-cli /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed git cmake base-devel curl && rm -rf /opt/whisper.cpp && git clone --depth 1 https://github.com/ggml-org/whisper.cpp /opt/whisper.cpp && cmake -S /opt/whisper.cpp -B /opt/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/whisper.cpp/build -j$(nproc) --target whisper-cli && ln -sf /opt/whisper.cpp/build/bin/whisper-cli /usr/local/bin/",
+      "dnf": "dnf install -y git cmake gcc gcc-c++ make libcurl-devel && rm -rf /opt/whisper.cpp && git clone --depth 1 https://github.com/ggml-org/whisper.cpp /opt/whisper.cpp && cmake -S /opt/whisper.cpp -B /opt/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/whisper.cpp/build -j$(nproc) --target whisper-cli && ln -sf /opt/whisper.cpp/build/bin/whisper-cli /usr/local/bin/",
+      "apk": "apk add git cmake build-base curl-dev linux-headers && rm -rf /opt/whisper.cpp && git clone --depth 1 https://github.com/ggml-org/whisper.cpp /opt/whisper.cpp && cmake -S /opt/whisper.cpp -B /opt/whisper.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/whisper.cpp/build -j$(nproc) --target whisper-cli && ln -sf /opt/whisper.cpp/build/bin/whisper-cli /usr/local/bin/"
+    }
+  },
+  {
+    "id": "stable-diffusion-cpp",
+    "name": "Stable Diffusion (sd.cpp)",
+    "category": "AI",
+    "description": "Generate images from text prompts with Stable Diffusion, on the CPU.",
+    "website": "https://github.com/leejet/stable-diffusion.cpp",
+    "source": "https://github.com/leejet/stable-diffusion.cpp",
+    "license": "MIT",
+    "sizeMb": 800,
+    "minRamMb": 4096,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "Download a model (.safetensors or .gguf) and run: sd -m model.gguf -p \"a lighthouse at sunset\". Expect minutes per image on a phone.",
+    "install": {
+      "apt": "apt-get install -y git cmake build-essential libcurl4-openssl-dev && rm -rf /opt/stable-diffusion.cpp && git clone --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp /opt/stable-diffusion.cpp && cmake -S /opt/stable-diffusion.cpp -B /opt/stable-diffusion.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/stable-diffusion.cpp/build -j$(nproc) --target sd && ln -sf /opt/stable-diffusion.cpp/build/bin/sd /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed git cmake base-devel curl && rm -rf /opt/stable-diffusion.cpp && git clone --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp /opt/stable-diffusion.cpp && cmake -S /opt/stable-diffusion.cpp -B /opt/stable-diffusion.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/stable-diffusion.cpp/build -j$(nproc) --target sd && ln -sf /opt/stable-diffusion.cpp/build/bin/sd /usr/local/bin/",
+      "dnf": "dnf install -y git cmake gcc gcc-c++ make libcurl-devel && rm -rf /opt/stable-diffusion.cpp && git clone --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp /opt/stable-diffusion.cpp && cmake -S /opt/stable-diffusion.cpp -B /opt/stable-diffusion.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/stable-diffusion.cpp/build -j$(nproc) --target sd && ln -sf /opt/stable-diffusion.cpp/build/bin/sd /usr/local/bin/",
+      "apk": "apk add git cmake build-base curl-dev linux-headers && rm -rf /opt/stable-diffusion.cpp && git clone --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp /opt/stable-diffusion.cpp && cmake -S /opt/stable-diffusion.cpp -B /opt/stable-diffusion.cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build /opt/stable-diffusion.cpp/build -j$(nproc) --target sd && ln -sf /opt/stable-diffusion.cpp/build/bin/sd /usr/local/bin/"
+    }
+  },
+  {
+    "id": "pytorch",
+    "name": "PyTorch + Transformers",
+    "category": "AI",
+    "description": "Python machine learning: PyTorch (CPU) with Hugging Face Transformers and the hf command.",
+    "website": "https://pytorch.org",
+    "source": "https://github.com/pytorch/pytorch",
+    "license": "BSD-3-Clause",
+    "sizeMb": 2000,
+    "minRamMb": 3072,
+    "weight": "heavy",
+    "runs": "terminal",
+    "notes": "Use /opt/pytorch/bin/python for scripts; hf download fetches models from Hugging Face.",
+    "install": {
+      "apt": "apt-get install -y python3 python3-venv python3-dev build-essential && python3 -m venv /opt/pytorch && /opt/pytorch/bin/pip install --upgrade pip && /opt/pytorch/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu && /opt/pytorch/bin/pip install transformers 'huggingface_hub[cli]' && ln -sf /opt/pytorch/bin/hf /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed python base-devel && python3 -m venv /opt/pytorch && /opt/pytorch/bin/pip install --upgrade pip && /opt/pytorch/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu && /opt/pytorch/bin/pip install transformers 'huggingface_hub[cli]' && ln -sf /opt/pytorch/bin/hf /usr/local/bin/",
+      "dnf": "dnf install -y python3 python3-devel gcc gcc-c++ && python3 -m venv /opt/pytorch && /opt/pytorch/bin/pip install --upgrade pip && /opt/pytorch/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu && /opt/pytorch/bin/pip install transformers 'huggingface_hub[cli]' && ln -sf /opt/pytorch/bin/hf /usr/local/bin/"
+    }
+  },
+  {
+    "id": "jupyterlab",
+    "name": "JupyterLab",
+    "category": "AI",
+    "description": "Notebooks for Python, data science and AI experiments, in your browser.",
+    "website": "https://jupyter.org",
+    "source": "https://github.com/jupyterlab/jupyterlab",
+    "license": "BSD-3-Clause",
+    "sizeMb": 300,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "browser",
+    "notes": "Start it with: jupyter lab --allow-root --no-browser  then open the link it prints.",
+    "install": {
+      "apt": "apt-get install -y python3 python3-venv python3-dev build-essential && python3 -m venv /opt/jupyter && /opt/jupyter/bin/pip install --upgrade pip && /opt/jupyter/bin/pip install jupyterlab numpy pandas matplotlib && ln -sf /opt/jupyter/bin/jupyter /opt/jupyter/bin/jupyter-lab /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed python base-devel && python3 -m venv /opt/jupyter && /opt/jupyter/bin/pip install --upgrade pip && /opt/jupyter/bin/pip install jupyterlab numpy pandas matplotlib && ln -sf /opt/jupyter/bin/jupyter /opt/jupyter/bin/jupyter-lab /usr/local/bin/",
+      "dnf": "dnf install -y python3 python3-devel gcc gcc-c++ && python3 -m venv /opt/jupyter && /opt/jupyter/bin/pip install --upgrade pip && /opt/jupyter/bin/pip install jupyterlab numpy pandas matplotlib && ln -sf /opt/jupyter/bin/jupyter /opt/jupyter/bin/jupyter-lab /usr/local/bin/",
+      "apk": "apk add python3 py3-pip python3-dev build-base && python3 -m venv /opt/jupyter && /opt/jupyter/bin/pip install --upgrade pip && /opt/jupyter/bin/pip install jupyterlab numpy pandas matplotlib && ln -sf /opt/jupyter/bin/jupyter /opt/jupyter/bin/jupyter-lab /usr/local/bin/"
+    }
+  },
+  {
+    "id": "tesseract",
+    "name": "Tesseract OCR",
+    "category": "AI",
+    "description": "Reads the text in photos and scans (optical character recognition).",
+    "website": "https://tesseract-ocr.github.io",
+    "source": "https://github.com/tesseract-ocr/tesseract",
+    "license": "Apache-2.0",
+    "sizeMb": 40,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "Example: tesseract photo.jpg out  writes the text to out.txt.",
+    "install": {
+      "apt": "apt-get install -y tesseract-ocr",
+      "apk": "apk add tesseract-ocr tesseract-ocr-data-eng",
+      "pacman": "pacman -S --noconfirm --needed tesseract tesseract-data-eng",
+      "dnf": "dnf install -y tesseract"
+    }
+  },
+  {
+    "id": "piper",
+    "name": "Piper (text to speech)",
+    "category": "AI",
+    "description": "Natural-sounding offline text to speech.",
+    "website": "https://github.com/OHF-Voice/piper1-gpl",
+    "source": "https://github.com/OHF-Voice/piper1-gpl",
+    "license": "GPL-3.0",
+    "sizeMb": 300,
+    "minRamMb": 512,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "Get a voice with: python3 -m piper.download_voices en_US-lessac-medium  (run it from /opt/piper/bin).",
+    "install": {
+      "apt": "apt-get install -y python3 python3-venv python3-dev build-essential && python3 -m venv /opt/piper && /opt/piper/bin/pip install --upgrade pip && /opt/piper/bin/pip install piper-tts && ln -sf /opt/piper/bin/piper /usr/local/bin/",
+      "pacman": "pacman -S --noconfirm --needed python base-devel && python3 -m venv /opt/piper && /opt/piper/bin/pip install --upgrade pip && /opt/piper/bin/pip install piper-tts && ln -sf /opt/piper/bin/piper /usr/local/bin/",
+      "dnf": "dnf install -y python3 python3-devel gcc gcc-c++ && python3 -m venv /opt/piper && /opt/piper/bin/pip install --upgrade pip && /opt/piper/bin/pip install piper-tts && ln -sf /opt/piper/bin/piper /usr/local/bin/"
+    }
+  },
+  {
+    "id": "qbittorrent",
+    "name": "qBittorrent",
+    "category": "Internet",
+    "description": "Feature-rich BitTorrent client.",
+    "website": "https://www.qbittorrent.org",
+    "source": "https://github.com/qbittorrent/qBittorrent",
+    "license": "GPL-2.0",
+    "sizeMb": 60,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y qbittorrent",
+      "apk": "apk add qbittorrent",
+      "pacman": "pacman -S --noconfirm --needed qbittorrent",
+      "dnf": "dnf install -y qbittorrent"
+    }
+  },
+  {
+    "id": "pidgin",
+    "name": "Pidgin",
+    "category": "Internet",
+    "description": "Chat client for IRC, XMPP and more.",
+    "website": "https://pidgin.im",
+    "source": "https://keep.imfreedom.org/pidgin/pidgin",
+    "license": "GPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y pidgin",
+      "apk": "apk add pidgin",
+      "pacman": "pacman -S --noconfirm --needed pidgin",
+      "dnf": "dnf install -y pidgin"
+    }
+  },
+  {
+    "id": "remmina",
+    "name": "Remmina",
+    "category": "Internet",
+    "description": "Remote desktop client (RDP, VNC, SSH).",
+    "website": "https://remmina.org",
+    "source": "https://gitlab.com/Remmina/Remmina",
+    "license": "GPL-2.0",
+    "sizeMb": 60,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y remmina",
+      "apk": "apk add remmina",
+      "pacman": "pacman -S --noconfirm --needed remmina",
+      "dnf": "dnf install -y remmina"
+    }
+  },
+  {
+    "id": "netsurf",
+    "name": "NetSurf",
+    "category": "Internet",
+    "description": "Very light web browser for simple pages.",
+    "website": "https://www.netsurf-browser.org",
+    "source": "https://source.netsurf-browser.org",
+    "license": "GPL-2.0",
+    "sizeMb": 20,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y netsurf-gtk",
+      "apk": "apk add netsurf"
+    }
+  },
+  {
+    "id": "w3m",
+    "name": "w3m",
+    "category": "Internet",
+    "description": "Web browser in the terminal.",
+    "website": "https://w3m.sourceforge.net",
+    "source": "https://github.com/tats/w3m",
+    "license": "MIT",
+    "sizeMb": 3,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y w3m",
+      "apk": "apk add w3m",
+      "pacman": "pacman -S --noconfirm --needed w3m",
+      "dnf": "dnf install -y w3m"
+    }
+  },
+  {
+    "id": "yt-dlp",
+    "name": "yt-dlp",
+    "category": "Internet",
+    "description": "Download video and audio from many websites.",
+    "website": "https://github.com/yt-dlp/yt-dlp",
+    "source": "https://github.com/yt-dlp/yt-dlp",
+    "license": "Unlicense",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y yt-dlp",
+      "apk": "apk add yt-dlp",
+      "pacman": "pacman -S --noconfirm --needed yt-dlp",
+      "dnf": "dnf install -y yt-dlp"
+    }
+  },
+  {
+    "id": "aria2",
+    "name": "aria2",
+    "category": "Internet",
+    "description": "Fast download tool with HTTP, FTP and torrent support.",
+    "website": "https://aria2.github.io",
+    "source": "https://github.com/aria2/aria2",
+    "license": "GPL-2.0",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y aria2",
+      "apk": "apk add aria2",
+      "pacman": "pacman -S --noconfirm --needed aria2",
+      "dnf": "dnf install -y aria2"
+    }
+  },
+  {
+    "id": "weechat",
+    "name": "WeeChat",
+    "category": "Internet",
+    "description": "Chat client for IRC and more, in the terminal.",
+    "website": "https://weechat.org",
+    "source": "https://github.com/weechat/weechat",
+    "license": "GPL-3.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y weechat",
+      "apk": "apk add weechat",
+      "pacman": "pacman -S --noconfirm --needed weechat",
+      "dnf": "dnf install -y weechat"
+    }
+  },
+  {
+    "id": "newsboat",
+    "name": "Newsboat",
+    "category": "Internet",
+    "description": "RSS and Atom feed reader for the terminal.",
+    "website": "https://newsboat.org",
+    "source": "https://github.com/newsboat/newsboat",
+    "license": "MIT",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y newsboat",
+      "apk": "apk add newsboat",
+      "pacman": "pacman -S --noconfirm --needed newsboat",
+      "dnf": "dnf install -y newsboat"
+    }
+  },
+  {
+    "id": "syncthing",
+    "name": "Syncthing",
+    "category": "Internet",
+    "description": "Sync folders between your devices, privately.",
+    "website": "https://syncthing.net",
+    "source": "https://github.com/syncthing/syncthing",
+    "license": "MPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "browser",
+    "notes": "Start it with: syncthing --no-browser  then open http://127.0.0.1:8384.",
+    "install": {
+      "apt": "apt-get install -y syncthing",
+      "apk": "apk add syncthing",
+      "pacman": "pacman -S --noconfirm --needed syncthing",
+      "dnf": "dnf install -y syncthing"
+    }
+  },
+  {
+    "id": "abiword",
+    "name": "AbiWord",
+    "category": "Office",
+    "description": "Light word processor.",
+    "website": "https://gitlab.gnome.org/World/AbiWord",
+    "source": "https://gitlab.gnome.org/World/AbiWord",
+    "license": "GPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y abiword",
+      "pacman": "pacman -S --noconfirm --needed abiword",
+      "apk": "apk add abiword"
+    }
+  },
+  {
+    "id": "gnumeric",
+    "name": "Gnumeric",
+    "category": "Office",
+    "description": "Light, accurate spreadsheet.",
+    "website": "https://gitlab.gnome.org/GNOME/gnumeric",
+    "source": "https://gitlab.gnome.org/GNOME/gnumeric",
+    "license": "GPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gnumeric",
+      "pacman": "pacman -S --noconfirm --needed gnumeric",
+      "apk": "apk add gnumeric",
+      "dnf": "dnf install -y gnumeric"
+    }
+  },
+  {
+    "id": "zathura",
+    "name": "Zathura",
+    "category": "Office",
+    "description": "Minimal, fast PDF viewer with keyboard controls.",
+    "website": "https://pwmt.org/projects/zathura",
+    "source": "https://github.com/pwmt/zathura",
+    "license": "Zlib",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y zathura",
+      "apk": "apk add zathura zathura-pdf-mupdf",
+      "pacman": "pacman -S --noconfirm --needed zathura zathura-pdf-mupdf",
+      "dnf": "dnf install -y zathura zathura-pdf-mupdf"
+    }
+  },
+  {
+    "id": "xournalpp",
+    "name": "Xournal++",
+    "category": "Office",
+    "description": "Handwritten notes and PDF annotation.",
+    "website": "https://xournalpp.github.io",
+    "source": "https://github.com/xournalpp/xournalpp",
+    "license": "GPL-2.0",
+    "sizeMb": 30,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y xournalpp",
+      "apk": "apk add xournalpp",
+      "pacman": "pacman -S --noconfirm --needed xournalpp",
+      "dnf": "dnf install -y xournalpp"
+    }
+  },
+  {
+    "id": "calibre",
+    "name": "Calibre",
+    "category": "Office",
+    "description": "E-book library manager, reader and converter.",
+    "website": "https://calibre-ebook.com",
+    "source": "https://github.com/kovidgoyal/calibre",
+    "license": "GPL-3.0",
+    "sizeMb": 400,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y calibre",
+      "pacman": "pacman -S --noconfirm --needed calibre",
+      "dnf": "dnf install -y calibre"
+    }
+  },
+  {
+    "id": "foliate",
+    "name": "Foliate",
+    "category": "Office",
+    "description": "Simple, modern e-book reader.",
+    "website": "https://johnfactotum.github.io/foliate",
+    "source": "https://github.com/johnfactotum/foliate",
+    "license": "GPL-3.0",
+    "sizeMb": 50,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y foliate",
+      "pacman": "pacman -S --noconfirm --needed foliate",
+      "dnf": "dnf install -y foliate"
+    }
+  },
+  {
+    "id": "pandoc",
+    "name": "Pandoc",
+    "category": "Office",
+    "description": "Convert documents between Markdown, Word, HTML, PDF and more.",
+    "website": "https://pandoc.org",
+    "source": "https://github.com/jgm/pandoc",
+    "license": "GPL-2.0",
+    "sizeMb": 120,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y pandoc",
+      "apk": "apk add pandoc-cli",
+      "pacman": "pacman -S --noconfirm --needed pandoc-cli",
+      "dnf": "dnf install -y pandoc"
+    }
+  },
+  {
+    "id": "texlive",
+    "name": "LaTeX (TeX Live)",
+    "category": "Office",
+    "description": "Typeset papers and books with LaTeX.",
+    "website": "https://tug.org/texlive",
+    "source": "https://tug.org/texlive",
+    "license": "Mixed free licences",
+    "sizeMb": 700,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y texlive-latex-recommended",
+      "pacman": "pacman -S --noconfirm --needed texlive-basic texlive-latex",
+      "apk": "apk add texlive",
+      "dnf": "dnf install -y texlive-scheme-basic"
+    }
+  },
+  {
+    "id": "audacious",
+    "name": "Audacious",
+    "category": "Media",
+    "description": "Light music player.",
+    "website": "https://audacious-media-player.org",
+    "source": "https://github.com/audacious-media-player/audacious",
+    "license": "BSD-2-Clause",
+    "sizeMb": 30,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y audacious",
+      "apk": "apk add audacious",
+      "pacman": "pacman -S --noconfirm --needed audacious",
+      "dnf": "dnf install -y audacious"
+    }
+  },
+  {
+    "id": "rhythmbox",
+    "name": "Rhythmbox",
+    "category": "Media",
+    "description": "Music library and player.",
+    "website": "https://gitlab.gnome.org/GNOME/rhythmbox",
+    "source": "https://gitlab.gnome.org/GNOME/rhythmbox",
+    "license": "GPL-2.0",
+    "sizeMb": 80,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y rhythmbox",
+      "pacman": "pacman -S --noconfirm --needed rhythmbox",
+      "dnf": "dnf install -y rhythmbox"
+    }
+  },
+  {
+    "id": "kdenlive",
+    "name": "Kdenlive",
+    "category": "Media",
+    "description": "Full video editor.",
+    "website": "https://kdenlive.org",
+    "source": "https://invent.kde.org/multimedia/kdenlive",
+    "license": "GPL-3.0",
+    "sizeMb": 600,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y kdenlive",
+      "pacman": "pacman -S --noconfirm --needed kdenlive",
+      "dnf": "dnf install -y kdenlive"
+    }
+  },
+  {
+    "id": "shotcut",
+    "name": "Shotcut",
+    "category": "Media",
+    "description": "Video editor with many formats.",
+    "website": "https://shotcut.org",
+    "source": "https://github.com/mltframework/shotcut",
+    "license": "GPL-3.0",
+    "sizeMb": 400,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y shotcut",
+      "pacman": "pacman -S --noconfirm --needed shotcut"
+    }
+  },
+  {
+    "id": "handbrake",
+    "name": "HandBrake",
+    "category": "Media",
+    "description": "Convert and shrink video files.",
+    "website": "https://handbrake.fr",
+    "source": "https://github.com/HandBrake/HandBrake",
+    "license": "GPL-2.0",
+    "sizeMb": 150,
+    "minRamMb": 1024,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y handbrake",
+      "pacman": "pacman -S --noconfirm --needed handbrake"
+    }
+  },
+  {
+    "id": "lmms",
+    "name": "LMMS",
+    "category": "Media",
+    "description": "Make music: beats, synths and a piano roll.",
+    "website": "https://lmms.io",
+    "source": "https://github.com/LMMS/lmms",
+    "license": "GPL-2.0",
+    "sizeMb": 200,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y lmms",
+      "pacman": "pacman -S --noconfirm --needed lmms"
+    }
+  },
+  {
+    "id": "cmus",
+    "name": "cmus",
+    "category": "Media",
+    "description": "Music player for the terminal.",
+    "website": "https://cmus.github.io",
+    "source": "https://github.com/cmus/cmus",
+    "license": "GPL-2.0",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y cmus",
+      "apk": "apk add cmus",
+      "pacman": "pacman -S --noconfirm --needed cmus",
+      "dnf": "dnf install -y cmus"
+    }
+  },
+  {
+    "id": "darktable",
+    "name": "darktable",
+    "category": "Graphics",
+    "description": "Photo workflow and RAW developer.",
+    "website": "https://www.darktable.org",
+    "source": "https://github.com/darktable-org/darktable",
+    "license": "GPL-3.0",
+    "sizeMb": 300,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y darktable",
+      "pacman": "pacman -S --noconfirm --needed darktable",
+      "dnf": "dnf install -y darktable"
+    }
+  },
+  {
+    "id": "pinta",
+    "name": "Pinta",
+    "category": "Graphics",
+    "description": "Simple drawing and image editing.",
+    "website": "https://www.pinta-project.com",
+    "source": "https://github.com/PintaProject/Pinta",
+    "license": "MIT",
+    "sizeMb": 150,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y pinta",
+      "pacman": "pacman -S --noconfirm --needed pinta"
+    }
+  },
+  {
+    "id": "shotwell",
+    "name": "Shotwell",
+    "category": "Graphics",
+    "description": "Photo organiser.",
+    "website": "https://wiki.gnome.org/Apps/Shotwell",
+    "source": "https://gitlab.gnome.org/GNOME/shotwell",
+    "license": "LGPL-2.1",
+    "sizeMb": 80,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y shotwell",
+      "pacman": "pacman -S --noconfirm --needed shotwell",
+      "dnf": "dnf install -y shotwell"
+    }
+  },
+  {
+    "id": "imagemagick",
+    "name": "ImageMagick",
+    "category": "Graphics",
+    "description": "Convert, resize and edit images from the command line.",
+    "website": "https://imagemagick.org",
+    "source": "https://github.com/ImageMagick/ImageMagick",
+    "license": "ImageMagick",
+    "sizeMb": 30,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y imagemagick",
+      "apk": "apk add imagemagick",
+      "pacman": "pacman -S --noconfirm --needed imagemagick",
+      "dnf": "dnf install -y ImageMagick"
+    }
+  },
+  {
+    "id": "freecad",
+    "name": "FreeCAD",
+    "category": "Graphics",
+    "description": "3D CAD modeller for real-world objects.",
+    "website": "https://www.freecad.org",
+    "source": "https://github.com/FreeCAD/FreeCAD",
+    "license": "LGPL-2.0",
+    "sizeMb": 900,
+    "minRamMb": 2048,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y freecad",
+      "pacman": "pacman -S --noconfirm --needed freecad",
+      "dnf": "dnf install -y freecad"
+    }
+  },
+  {
+    "id": "librecad",
+    "name": "LibreCAD",
+    "category": "Graphics",
+    "description": "2D CAD drawing.",
+    "website": "https://librecad.org",
+    "source": "https://github.com/LibreCAD/LibreCAD",
+    "license": "GPL-2.0",
+    "sizeMb": 60,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y librecad",
+      "pacman": "pacman -S --noconfirm --needed librecad"
+    }
+  },
+  {
+    "id": "supertux",
+    "name": "SuperTux",
+    "category": "Games",
+    "description": "Classic side-scrolling platformer.",
+    "website": "https://www.supertux.org",
+    "source": "https://github.com/SuperTux/supertux",
+    "license": "GPL-3.0",
+    "sizeMb": 200,
+    "minRamMb": 512,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y supertux",
+      "pacman": "pacman -S --noconfirm --needed supertux",
+      "dnf": "dnf install -y supertux"
+    }
+  },
+  {
+    "id": "supertuxkart",
+    "name": "SuperTuxKart",
+    "category": "Games",
+    "description": "Kart racing.",
+    "website": "https://supertuxkart.net",
+    "source": "https://github.com/supertuxkart/stk-code",
+    "license": "GPL-3.0",
+    "sizeMb": 700,
+    "minRamMb": 1536,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "3D games draw with the CPU here (no GPU access), so they run slowly.",
+    "install": {
+      "apt": "apt-get install -y supertuxkart",
+      "pacman": "pacman -S --noconfirm --needed supertuxkart",
+      "dnf": "dnf install -y supertuxkart"
+    }
+  },
+  {
+    "id": "luanti",
+    "name": "Luanti (Minetest)",
+    "category": "Games",
+    "description": "Open-source voxel sandbox game.",
+    "website": "https://www.luanti.org",
+    "source": "https://github.com/luanti-org/luanti",
+    "license": "LGPL-2.1",
+    "sizeMb": 150,
+    "minRamMb": 1024,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "3D games draw with the CPU here (no GPU access), so they run slowly.",
+    "install": {
+      "apt": "apt-get install -y luanti || apt-get install -y minetest",
+      "pacman": "pacman -S --noconfirm --needed luanti",
+      "dnf": "dnf install -y luanti"
+    }
+  },
+  {
+    "id": "gnome-mines",
+    "name": "Mines",
+    "category": "Games",
+    "description": "Minesweeper.",
+    "website": "https://gitlab.gnome.org/GNOME/gnome-mines",
+    "source": "https://gitlab.gnome.org/GNOME/gnome-mines",
+    "license": "GPL-3.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gnome-mines",
+      "apk": "apk add gnome-mines",
+      "pacman": "pacman -S --noconfirm --needed gnome-mines",
+      "dnf": "dnf install -y gnome-mines"
+    }
+  },
+  {
+    "id": "gnome-sudoku",
+    "name": "Sudoku",
+    "category": "Games",
+    "description": "Sudoku puzzles.",
+    "website": "https://gitlab.gnome.org/GNOME/gnome-sudoku",
+    "source": "https://gitlab.gnome.org/GNOME/gnome-sudoku",
+    "license": "GPL-3.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gnome-sudoku",
+      "pacman": "pacman -S --noconfirm --needed gnome-sudoku",
+      "dnf": "dnf install -y gnome-sudoku"
+    }
+  },
+  {
+    "id": "aisleriot",
+    "name": "AisleRiot Solitaire",
+    "category": "Games",
+    "description": "Over 80 solitaire card games.",
+    "website": "https://gitlab.gnome.org/GNOME/aisleriot",
+    "source": "https://gitlab.gnome.org/GNOME/aisleriot",
+    "license": "GPL-3.0",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y aisleriot",
+      "pacman": "pacman -S --noconfirm --needed aisleriot",
+      "dnf": "dnf install -y aisleriot"
+    }
+  },
+  {
+    "id": "gnome-chess",
+    "name": "Chess",
+    "category": "Games",
+    "description": "Chess against the computer or a friend.",
+    "website": "https://gitlab.gnome.org/GNOME/gnome-chess",
+    "source": "https://gitlab.gnome.org/GNOME/gnome-chess",
+    "license": "GPL-3.0",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gnome-chess gnuchess",
+      "pacman": "pacman -S --noconfirm --needed gnome-chess gnuchess",
+      "dnf": "dnf install -y gnome-chess gnuchess"
+    }
+  },
+  {
+    "id": "quadrapassel",
+    "name": "Quadrapassel",
+    "category": "Games",
+    "description": "Falling-blocks puzzle game.",
+    "website": "https://gitlab.gnome.org/GNOME/quadrapassel",
+    "source": "https://gitlab.gnome.org/GNOME/quadrapassel",
+    "license": "GPL-2.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y quadrapassel",
+      "pacman": "pacman -S --noconfirm --needed quadrapassel",
+      "dnf": "dnf install -y quadrapassel"
+    }
+  },
+  {
+    "id": "openttd",
+    "name": "OpenTTD",
+    "category": "Games",
+    "description": "Transport tycoon simulation.",
+    "website": "https://www.openttd.org",
+    "source": "https://github.com/OpenTTD/OpenTTD",
+    "license": "GPL-2.0",
+    "sizeMb": 80,
+    "minRamMb": 512,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y openttd",
+      "pacman": "pacman -S --noconfirm --needed openttd",
+      "dnf": "dnf install -y openttd"
+    }
+  },
+  {
+    "id": "nethack",
+    "name": "NetHack",
+    "category": "Games",
+    "description": "Legendary dungeon adventure in the terminal.",
+    "website": "https://www.nethack.org",
+    "source": "https://github.com/NetHack/NetHack",
+    "license": "NetHack GPL",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y nethack-console",
+      "pacman": "pacman -S --noconfirm --needed nethack",
+      "apk": "apk add nethack"
+    }
+  },
+  {
+    "id": "gcompris",
+    "name": "GCompris",
+    "category": "Education",
+    "description": "Over 100 learning activities for children aged 2 to 10.",
+    "website": "https://gcompris.net",
+    "source": "https://invent.kde.org/education/gcompris",
+    "license": "AGPL-3.0",
+    "sizeMb": 400,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gcompris-qt",
+      "pacman": "pacman -S --noconfirm --needed gcompris-qt",
+      "dnf": "dnf install -y gcompris-qt"
+    }
+  },
+  {
+    "id": "stellarium",
+    "name": "Stellarium",
+    "category": "Education",
+    "description": "Planetarium: the night sky in 3D.",
+    "website": "https://stellarium.org",
+    "source": "https://github.com/Stellarium/stellarium",
+    "license": "GPL-2.0",
+    "sizeMb": 400,
+    "minRamMb": 1536,
+    "weight": "heavy",
+    "runs": "desktop",
+    "notes": "3D programs draw with the CPU here (no GPU access), so they run slowly.",
+    "install": {
+      "apt": "apt-get install -y stellarium",
+      "pacman": "pacman -S --noconfirm --needed stellarium",
+      "dnf": "dnf install -y stellarium"
+    }
+  },
+  {
+    "id": "klavaro",
+    "name": "Klavaro",
+    "category": "Education",
+    "description": "Touch-typing tutor.",
+    "website": "https://klavaro.sourceforge.io",
+    "source": "https://sourceforge.net/projects/klavaro",
+    "license": "GPL-3.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y klavaro",
+      "dnf": "dnf install -y klavaro"
+    }
+  },
+  {
+    "id": "kgeography",
+    "name": "KGeography",
+    "category": "Education",
+    "description": "Learn countries, capitals and flags.",
+    "website": "https://apps.kde.org/kgeography",
+    "source": "https://invent.kde.org/education/kgeography",
+    "license": "GPL-2.0",
+    "sizeMb": 100,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y kgeography",
+      "pacman": "pacman -S --noconfirm --needed kgeography",
+      "dnf": "dnf install -y kgeography"
+    }
+  },
+  {
+    "id": "octave",
+    "name": "GNU Octave",
+    "category": "Science",
+    "description": "Numerical computing, largely MATLAB-compatible.",
+    "website": "https://octave.org",
+    "source": "https://github.com/gnu-octave/octave",
+    "license": "GPL-3.0",
+    "sizeMb": 500,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y octave",
+      "pacman": "pacman -S --noconfirm --needed octave",
+      "dnf": "dnf install -y octave"
+    }
+  },
+  {
+    "id": "r",
+    "name": "R",
+    "category": "Science",
+    "description": "Statistics and data analysis language.",
+    "website": "https://www.r-project.org",
+    "source": "https://github.com/wch/r-source",
+    "license": "GPL-2.0",
+    "sizeMb": 250,
+    "minRamMb": 512,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y r-base",
+      "pacman": "pacman -S --noconfirm --needed r",
+      "dnf": "dnf install -y R",
+      "apk": "apk add R"
+    }
+  },
+  {
+    "id": "wxmaxima",
+    "name": "wxMaxima",
+    "category": "Science",
+    "description": "Computer algebra: symbolic maths, calculus and plots.",
+    "website": "https://wxmaxima-developers.github.io/wxmaxima",
+    "source": "https://github.com/wxMaxima-developers/wxmaxima",
+    "license": "GPL-2.0",
+    "sizeMb": 150,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y wxmaxima",
+      "pacman": "pacman -S --noconfirm --needed wxmaxima",
+      "dnf": "dnf install -y wxmaxima"
+    }
+  },
+  {
+    "id": "gnuplot",
+    "name": "gnuplot",
+    "category": "Science",
+    "description": "Plot functions and data.",
+    "website": "https://gnuplot.sourceforge.net",
+    "source": "https://sourceforge.net/projects/gnuplot",
+    "license": "gnuplot",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gnuplot",
+      "apk": "apk add gnuplot",
+      "pacman": "pacman -S --noconfirm --needed gnuplot",
+      "dnf": "dnf install -y gnuplot"
+    }
+  },
+  {
+    "id": "scipy",
+    "name": "SciPy stack",
+    "category": "Science",
+    "description": "NumPy, SciPy, pandas and Matplotlib for Python.",
+    "website": "https://scipy.org",
+    "source": "https://github.com/scipy/scipy",
+    "license": "BSD-3-Clause",
+    "sizeMb": 300,
+    "minRamMb": 512,
+    "weight": "medium",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y python3-numpy python3-scipy python3-pandas python3-matplotlib",
+      "apk": "apk add py3-numpy py3-scipy py3-pandas py3-matplotlib",
+      "pacman": "pacman -S --noconfirm --needed python-numpy python-scipy python-pandas python-matplotlib",
+      "dnf": "dnf install -y python3-numpy python3-scipy python3-pandas python3-matplotlib"
+    }
+  },
+  {
+    "id": "thonny",
+    "name": "Thonny",
+    "category": "Developer",
+    "description": "Python IDE for beginners.",
+    "website": "https://thonny.org",
+    "source": "https://github.com/thonny/thonny",
+    "license": "MIT",
+    "sizeMb": 60,
+    "minRamMb": 512,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y thonny",
+      "dnf": "dnf install -y thonny"
+    }
+  },
+  {
+    "id": "kate",
+    "name": "Kate",
+    "category": "Developer",
+    "description": "Powerful code editor from KDE.",
+    "website": "https://kate-editor.org",
+    "source": "https://invent.kde.org/utilities/kate",
+    "license": "LGPL-2.0",
+    "sizeMb": 250,
+    "minRamMb": 1024,
+    "weight": "medium",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y kate",
+      "pacman": "pacman -S --noconfirm --needed kate",
+      "dnf": "dnf install -y kate"
+    }
+  },
+  {
+    "id": "meld",
+    "name": "Meld",
+    "category": "Developer",
+    "description": "Compare files and folders side by side.",
+    "website": "https://meldmerge.org",
+    "source": "https://gitlab.gnome.org/GNOME/meld",
+    "license": "GPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y meld",
+      "apk": "apk add meld",
+      "pacman": "pacman -S --noconfirm --needed meld",
+      "dnf": "dnf install -y meld"
+    }
+  },
+  {
+    "id": "gh",
+    "name": "GitHub CLI",
+    "category": "Developer",
+    "description": "GitHub from the terminal: pull requests, issues, repos.",
+    "website": "https://cli.github.com",
+    "source": "https://github.com/cli/cli",
+    "license": "MIT",
+    "sizeMb": 40,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gh",
+      "apk": "apk add github-cli",
+      "pacman": "pacman -S --noconfirm --needed github-cli",
+      "dnf": "dnf install -y gh"
+    }
+  },
+  {
+    "id": "gedit",
+    "name": "gedit",
+    "category": "Editors",
+    "description": "Simple graphical text editor.",
+    "website": "https://gedit-technology.github.io/apps/gedit",
+    "source": "https://gitlab.gnome.org/World/gedit/gedit",
+    "license": "GPL-2.0",
+    "sizeMb": 50,
+    "minRamMb": 256,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y gedit",
+      "pacman": "pacman -S --noconfirm --needed gedit",
+      "dnf": "dnf install -y gedit"
+    }
+  },
+  {
+    "id": "featherpad",
+    "name": "FeatherPad",
+    "category": "Editors",
+    "description": "Light, fast text editor.",
+    "website": "https://github.com/tsujan/FeatherPad",
+    "source": "https://github.com/tsujan/FeatherPad",
+    "license": "GPL-3.0",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y featherpad",
+      "pacman": "pacman -S --noconfirm --needed featherpad",
+      "apk": "apk add featherpad"
+    }
+  },
+  {
+    "id": "helix",
+    "name": "Helix",
+    "category": "Editors",
+    "description": "Modern modal editor for the terminal.",
+    "website": "https://helix-editor.com",
+    "source": "https://github.com/helix-editor/helix",
+    "license": "MPL-2.0",
+    "sizeMb": 40,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "pacman": "pacman -S --noconfirm --needed helix",
+      "apk": "apk add helix",
+      "dnf": "dnf install -y helix"
+    }
+  },
+  {
+    "id": "ncdu",
+    "name": "ncdu",
+    "category": "Tools",
+    "description": "See what takes up disk space.",
+    "website": "https://dev.yorhel.nl/ncdu",
+    "source": "https://code.blicky.net/yorhel/ncdu",
+    "license": "MIT",
+    "sizeMb": 1,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y ncdu",
+      "apk": "apk add ncdu",
+      "pacman": "pacman -S --noconfirm --needed ncdu",
+      "dnf": "dnf install -y ncdu"
+    }
+  },
+  {
+    "id": "cli-tools",
+    "name": "Modern CLI tools",
+    "category": "Tools",
+    "description": "ripgrep, fzf, bat, jq and tree: faster searching and viewing in the terminal.",
+    "website": "https://github.com/BurntSushi/ripgrep",
+    "source": "https://github.com/BurntSushi/ripgrep",
+    "license": "MIT",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y ripgrep fzf bat jq tree",
+      "apk": "apk add ripgrep fzf bat jq tree",
+      "pacman": "pacman -S --noconfirm --needed ripgrep fzf bat jq tree",
+      "dnf": "dnf install -y ripgrep fzf bat jq tree"
+    }
+  },
+  {
+    "id": "archive-tools",
+    "name": "Archive tools",
+    "category": "Tools",
+    "description": "zip, unzip, 7-Zip, rsync and rclone.",
+    "website": "https://rclone.org",
+    "source": "https://github.com/rclone/rclone",
+    "license": "Mixed",
+    "sizeMb": 60,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y zip unzip p7zip-full rsync rclone",
+      "apk": "apk add zip unzip 7zip rsync rclone",
+      "pacman": "pacman -S --noconfirm --needed zip unzip 7zip rsync rclone",
+      "dnf": "dnf install -y zip unzip p7zip rsync rclone"
+    }
+  },
+  {
+    "id": "baobab",
+    "name": "Disk Usage Analyzer",
+    "category": "Tools",
+    "description": "See what fills the disk, as a chart.",
+    "website": "https://apps.gnome.org/Baobab",
+    "source": "https://gitlab.gnome.org/GNOME/baobab",
+    "license": "GPL-2.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y baobab",
+      "apk": "apk add baobab",
+      "pacman": "pacman -S --noconfirm --needed baobab",
+      "dnf": "dnf install -y baobab"
+    }
+  },
+  {
+    "id": "flameshot",
+    "name": "Flameshot",
+    "category": "Tools",
+    "description": "Screenshots with arrows, text and blur.",
+    "website": "https://flameshot.org",
+    "source": "https://github.com/flameshot-org/flameshot",
+    "license": "GPL-3.0",
+    "sizeMb": 20,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y flameshot",
+      "apk": "apk add flameshot",
+      "pacman": "pacman -S --noconfirm --needed flameshot",
+      "dnf": "dnf install -y flameshot"
+    }
+  },
+  {
+    "id": "copyq",
+    "name": "CopyQ",
+    "category": "Tools",
+    "description": "Clipboard history manager.",
+    "website": "https://hluk.github.io/CopyQ",
+    "source": "https://github.com/hluk/CopyQ",
+    "license": "GPL-3.0",
+    "sizeMb": 30,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y copyq",
+      "pacman": "pacman -S --noconfirm --needed copyq",
+      "dnf": "dnf install -y copyq",
+      "apk": "apk add copyq"
+    }
+  },
+  {
+    "id": "taskmanager",
+    "name": "Task Manager",
+    "category": "Tools",
+    "description": "See and stop running programs.",
+    "website": "https://docs.xfce.org/apps/xfce4-taskmanager/start",
+    "source": "https://gitlab.xfce.org/apps/xfce4-taskmanager",
+    "license": "GPL-2.0",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y xfce4-taskmanager",
+      "apk": "apk add xfce4-taskmanager",
+      "pacman": "pacman -S --noconfirm --needed xfce4-taskmanager",
+      "dnf": "dnf install -y xfce4-taskmanager"
+    }
+  },
+  {
+    "id": "catfish",
+    "name": "Catfish",
+    "category": "Tools",
+    "description": "Find files by name or content.",
+    "website": "https://docs.xfce.org/apps/catfish/start",
+    "source": "https://gitlab.xfce.org/apps/catfish",
+    "license": "GPL-2.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y catfish",
+      "pacman": "pacman -S --noconfirm --needed catfish",
+      "dnf": "dnf install -y catfish"
+    }
+  },
+  {
+    "id": "qalculate",
+    "name": "Qalculate!",
+    "category": "Tools",
+    "description": "Powerful calculator with units and currencies.",
+    "website": "https://qalculate.github.io",
+    "source": "https://github.com/Qalculate/qalculate-gtk",
+    "license": "GPL-2.0",
+    "sizeMb": 30,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "desktop",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y qalculate-gtk",
+      "apk": "apk add qalculate-gtk",
+      "pacman": "pacman -S --noconfirm --needed qalculate-gtk",
+      "dnf": "dnf install -y qalculate-gtk"
+    }
+  },
+  {
+    "id": "cowsay",
+    "name": "cowsay + fortune",
+    "category": "Tools",
+    "description": "A cow that tells your fortune. Just for fun.",
+    "website": "https://github.com/cowsay-org/cowsay",
+    "source": "https://github.com/cowsay-org/cowsay",
+    "license": "GPL-3.0",
+    "sizeMb": 3,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "",
+    "install": {
+      "apt": "apt-get install -y cowsay fortune-mod",
+      "pacman": "pacman -S --noconfirm --needed cowsay fortune-mod",
+      "dnf": "dnf install -y cowsay fortune-mod"
+    }
+  },
+  {
+    "id": "redis",
+    "name": "Redis",
+    "category": "Servers",
+    "description": "In-memory data store.",
+    "website": "https://redis.io",
+    "source": "https://github.com/redis/redis",
+    "license": "AGPL-3.0",
+    "sizeMb": 10,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "Start it with: redis-server --daemonize yes",
+    "install": {
+      "apt": "apt-get install -y redis-server",
+      "apk": "apk add redis",
+      "dnf": "dnf install -y redis"
+    }
+  },
+  {
+    "id": "mosquitto",
+    "name": "Mosquitto",
+    "category": "Servers",
+    "description": "MQTT broker for smart-home and IoT projects.",
+    "website": "https://mosquitto.org",
+    "source": "https://github.com/eclipse-mosquitto/mosquitto",
+    "license": "EPL-2.0",
+    "sizeMb": 5,
+    "minRamMb": 0,
+    "weight": "light",
+    "runs": "terminal",
+    "notes": "Start it with: mosquitto -d",
+    "install": {
+      "apt": "apt-get install -y mosquitto",
+      "apk": "apk add mosquitto",
+      "pacman": "pacman -S --noconfirm --needed mosquitto",
+      "dnf": "dnf install -y mosquitto"
     }
   }
 ]

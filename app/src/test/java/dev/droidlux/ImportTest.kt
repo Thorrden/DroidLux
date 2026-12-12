@@ -30,7 +30,22 @@ class ImportTest {
         assertEquals(Kind.Ext, Importer.detect(head(1080 to b(0x53, 0xEF))))
         assertEquals(Kind.Unknown, Importer.detect(ByteArray(100)))
         assertNull(Importer.explain(Kind.Gzip))
-        assertNotNull(Importer.explain(Kind.Iso))
+        assertNull(Importer.explain(Kind.Iso)) // live ISOs are unpacked through an installed system
+        assertNotNull(Importer.explain(Kind.Qcow2))
+    }
+
+    @Test fun findsTheRootFilesystemInsideLiveIsos() {
+        assertEquals(listOf("live/filesystem.squashfs"), Importer.isoLayers(listOf("live/vmlinuz", "live/filesystem.squashfs", "live/filesystem.packages")))
+        val ubuntu = listOf("casper/minimal.standard.live.squashfs", "casper/minimal.standard.squashfs", "casper/minimal.en.squashfs",
+            "casper/minimal.squashfs", "casper/minimal.standard.enhanced-secureboot.squashfs", "casper/minimal.squashfs.gpg")
+        assertEquals(listOf("casper/minimal.squashfs", "casper/minimal.standard.squashfs"), Importer.isoLayers(ubuntu))
+        assertEquals(listOf("arch/x86_64/airootfs.sfs"), Importer.isoLayers(listOf("arch/x86_64/airootfs.sfs", "arch/boot/x86_64/vmlinuz-linux")))
+        assertEquals(listOf("manjaro/x86_64/rootfs.sfs", "manjaro/x86_64/desktopfs.sfs"),
+            Importer.isoLayers(listOf("manjaro/x86_64/desktopfs.sfs", "manjaro/x86_64/livefs.sfs", "manjaro/x86_64/rootfs.sfs")))
+        assertNull(Importer.explainIso(ubuntu))
+        assertTrue(Importer.explainIso(listOf("bootmgr", "sources/install.wim"))!!.contains("Windows"))
+        assertTrue(Importer.explainIso(listOf("System/Library/CoreServices/boot.efi"))!!.contains("macOS"))
+        assertTrue(Importer.explainIso(listOf("pool/main/a/apt.deb"))!!.contains("couldn't find"))
     }
 
     @Test fun archCheckAcceptsOnlyRunnableCpus() {

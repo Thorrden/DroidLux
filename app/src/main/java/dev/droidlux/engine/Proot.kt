@@ -128,6 +128,7 @@ object Proot {
         if (dns.isNotEmpty()) File(root, "etc/resolv.conf").runCatching {
             java.nio.file.Files.deleteIfExists(toPath()); writeText(dns.joinToString("") { "nameserver $it\n" })
         }
+        nameAndroidGroups(root)
         val out = mutableMapOf<String, File>()
         val dir = File(distrosDir(ctx), "$id/proc").apply { mkdirs() }
         if (cfg.fakeProc) for (name in FAKE_PROC) {
@@ -142,6 +143,17 @@ object Proot {
             out["/proc/meminfo"] = f
         }
         return out
+    }
+
+    /** Android gives the app extra group ids; naming them in /etc/group stops "groups: cannot find name" at every login. */
+    private fun nameAndroidGroups(root: File) = runCatching {
+        val f = File(root, "etc/group").takeIf { it.isFile } ?: return@runCatching
+        val mine = File("/proc/self/status").readLines().firstOrNull { it.startsWith("Groups:") }
+            ?.substringAfter(':')?.trim()?.split(Regex("\\s+"))?.mapNotNull { it.toIntOrNull() }.orEmpty()
+        val text = f.readText()
+        val have = text.lines().mapNotNull { it.split(':').getOrNull(2)?.toIntOrNull() }.toSet()
+        val missing = mine.filter { it !in have }
+        if (missing.isNotEmpty()) f.appendText((if (text.endsWith("\n") || text.isEmpty()) "" else "\n") + missing.joinToString("") { "android_$it:x:$it:\n" })
     }
 
     private fun fakeProc(name: String, cfg: BootConfig): String = when (name) {

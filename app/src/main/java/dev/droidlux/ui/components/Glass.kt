@@ -85,8 +85,9 @@ fun Wallpaper(modifier: Modifier = Modifier) {
         return
     }
     val t by rememberInfiniteTransition(label = "wall").animateFloat(
-        0f, (2 * Math.PI).toFloat(),
-        infiniteRepeatable(tween(40_000, easing = LinearEasing), RepeatMode.Restart), label = "t",
+        // 10π so every blob frequency (1 and 0.8) completes whole cycles: the loop restarts without a jump.
+        0f, (10 * Math.PI).toFloat(),
+        infiniteRepeatable(tween(200_000, easing = LinearEasing), RepeatMode.Restart), label = "t",
     )
     Canvas(modifier) { drawBlobs(c.primary, c.tertiary, c.secondary, c.surface, t) }
 }

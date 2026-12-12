@@ -48,7 +48,22 @@ data class LinuxApp(
     val notes: String = "",
 )
 
+/** A set of apps installed with a new system, after its desktop. */
+data class Kit(val id: String, val name: String, val description: String, val apps: List<String>)
+
 object Catalog {
+    private val ESSENTIALS = listOf("firefox", "evince", "vlc", "mousepad", "ristretto", "xarchiver", "galculator")
+    val KITS = listOf(
+        Kit("none", "Just the desktop", "Terminal and file manager only. Add apps later from Software.", emptyList()),
+        Kit("essentials", "Essentials", "Web browser, document viewer, VLC, text editor, image viewer, archive manager and calculator.", ESSENTIALS),
+        Kit("standard", "Standard apps", "What a desktop normally comes with: the essentials plus LibreOffice, Thunderbird, a music player, " +
+            "torrents, screenshots and a task manager.",
+            ESSENTIALS + listOf("libreoffice", "thunderbird", "audacious", "transmission", "flameshot", "taskmanager")),
+    )
+
+    /** Software categories in the order the Software tab shows them. */
+    val CATEGORIES = listOf("AI", "Internet", "Office", "Media", "Graphics", "Games", "Education", "Science", "Developer", "Editors", "Tools", "Servers", "System")
+
     @Volatile private var distrosCache: List<Distro>? = null
     @Volatile private var appsCache: List<LinuxApp>? = null
 

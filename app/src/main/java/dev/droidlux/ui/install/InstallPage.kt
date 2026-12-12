@@ -31,6 +31,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material3.FilledTonalButton
@@ -106,14 +112,29 @@ fun InstallPage(onOpenLinux: (String) -> Unit) {
         cards.map { (d, g) -> Triple(d, g, c.getValue(d.id).all { ch -> ch.ok }) }.sortedByDescending { it.third }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(170.dp),
-            contentPadding = pagePadding(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            fullWidth { PageHeader("DroidLux", "Real Linux on your device. No root needed.") }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val installedApps = remember(changes) { Catalog.installed(ctx).flatMap { Installer.installedApps(ctx, it.id) }.toSet() }
+    val shown = remember(category, query) {
+        val q = query.trim().lowercase()
+        apps.filter { (category == "All" || it.category == category) && (q.isEmpty() || q in it.name.lowercase() || q in it.description.lowercase()) }
+    }
+
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(170.dp),
+        contentPadding = pagePadding(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        fullWidth { PageHeader("DroidLux", "Real Linux on your device. No root needed.") }
+        fullWidth {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf("Systems", "Software · ${apps.size}").forEachIndexed { i, label ->
+                    SegmentedButton(tab == i, { tab = i }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+                }
+            }
+        }
+        if (tab == 0) {
             fullWidth { DeviceCard() }
             if (!online) fullWidth { OfflineNote() }
             fullWidth { SectionTitle("Runs on this device") }
@@ -133,23 +154,40 @@ fun InstallPage(onOpenLinux: (String) -> Unit) {
                     DistroCard(d, false, null, reason, g.size) { sheetGroup = g }
                 }
             }
+        } else {
             fullWidth {
-                Column {
-                    SectionTitle("Software · ${apps.size}")
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (listOf("All") + apps.map { it.category }.distinct().sorted()).forEach { c ->
-                            FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c) })
-                        }
+                OutlinedTextField(
+                    query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(28.dp),
+                    placeholder = { Text("Search ${apps.size} programs") },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Clear search") } },
+                )
+            }
+            fullWidth {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf("All") + Catalog.CATEGORIES.filter { c -> apps.any { it.category == c } }).forEach { c ->
+                        val n = if (c == "All") apps.size else apps.count { it.category == c }
+                        FilterChip(selected = category == c, onClick = { category = c }, label = { Text("$c $n") })
                     }
                 }
             }
-            items(apps.filter { category == "All" || it.category == category }, key = { it.id }) { a -> AppCard(a, jobs["app:${a.id}"], onInfo = { infoApp = a }) { sheetApp = a } }
+            if (category == "AI" && query.isBlank()) fullWidth {
+                Text(
+                    "AI models run on the phone's CPU, offline. Small models (1 to 4 billion parameters) work best; " +
+                        "they need about as much free RAM as the model file is big.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (shown.isEmpty()) fullWidth { Text("Nothing matches \"$query\".", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            items(shown, key = { it.id }) { a ->
+                AppCard(a, jobs["app:${a.id}"], a.id in installedApps, onInfo = { infoApp = a }) { sheetApp = a }
+            }
         }
-        Watermark(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 100.dp))
+        fullWidth { Watermark(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 96.dp)) }
     }
 
     sheetGroup?.let { g -> DistroSheet(g, onDismiss = { sheetGroup = null }, onOpenLinux) }
-    sheetApp?.let { a -> AppSheet(a, onDismiss = { sheetApp = null }, onInfo = { sheetApp = null; infoApp = a }) }
+    sheetApp?.let { a -> AppSheet(a, onDismiss = { sheetApp = null }, onInfo = { sheetApp = null; infoApp = a }, onOpenLinux = onOpenLinux) }
     infoApp?.let { a -> AppInfoSheet(a, onDismiss = { infoApp = null }) }
 }
 
@@ -217,7 +255,7 @@ private fun ImportCard(job: Job?) {
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text("Boot your own Linux", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (hovering) "Drop it to try booting it" else "Choose or drop a root filesystem (.tar, .tar.gz, .tar.xz, .tar.bz2). Works offline.",
+                    if (hovering) "Drop it to try booting it" else "Choose or drop a root filesystem (.tar, .tar.gz, .tar.xz) or a Linux live .iso. DroidLux unpacks it and tries to boot it.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -250,7 +288,7 @@ private fun DistroCard(d: Distro, installed: Boolean, job: Job?, unsupported: St
 }
 
 @Composable
-private fun AppCard(a: LinuxApp, job: Job?, onInfo: () -> Unit, onClick: () -> Unit) {
+private fun AppCard(a: LinuxApp, job: Job?, installed: Boolean, onInfo: () -> Unit, onClick: () -> Unit) {
     Box {
         Column(
             Modifier.fillMaxWidth().heightIn(min = 160.dp).cardButton(RoundedCornerShape(24.dp), onClick).padding(16.dp),
@@ -261,6 +299,7 @@ private fun AppCard(a: LinuxApp, job: Job?, onInfo: () -> Unit, onClick: () -> U
             Text(a.name, style = MaterialTheme.typography.titleMedium)
             Text(a.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
             if (job?.running == true) JobProgress(job)
+            else if (installed) Text("Installed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         IconButton(onClick = onInfo, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)) {
             Icon(Icons.Outlined.Info, "About ${a.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)

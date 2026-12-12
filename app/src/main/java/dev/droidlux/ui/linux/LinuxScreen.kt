@@ -91,6 +91,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.droidlux.engine.Tier
 import dev.droidlux.ui.components.JobStatus
 import dev.droidlux.ui.theme.LocalSettings
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.rounded.DragIndicator
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -155,9 +160,39 @@ fun LinuxScreen(distroId: String, onClose: () -> Unit) {
 }
 
 /** Receives events from the viewer page. Calls arrive on a WebView thread. */
-private class ViewerBridge(val onModifiersReleased: () -> Unit) {
+private class ViewerBridge(val onModifiersReleased: () -> Unit, val onConnect: () -> Unit, val clip: ClipSync) {
     private val main = Handler(Looper.getMainLooper())
     @JavascriptInterface fun onModifiers(@Suppress("UNUSED_PARAMETER") s: String) { main.post(onModifiersReleased) }
+    @JavascriptInterface fun onConnected() { main.post(onConnect) }
+    @JavascriptInterface fun onClipboard(text: String) { main.post { clip.fromLinux(text) } }
+}
+
+/**
+ * Keeps Android's clipboard and the Linux desktop's in step. [last] is the text both sides already share, so a copy
+ * doesn't bounce back and forth.
+ */
+private class ClipSync(ctx: android.content.Context, val toLinux: (String) -> Unit) {
+    private val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+    private val app = ctx.applicationContext
+    private var last: String? = null
+    private val listener = android.content.ClipboardManager.OnPrimaryClipChangedListener { push() }
+
+    fun fromLinux(text: String) {
+        if (text == last) return
+        last = text
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Linux", text))
+    }
+
+    /** Sends Android's clipboard to Linux if it changed. Android only allows this while DroidLux is in front. */
+    fun push() {
+        val text = runCatching { cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(app)?.toString() }.getOrNull()
+        if (text.isNullOrEmpty() || text == last) return
+        last = text
+        toLinux(text)
+    }
+
+    fun start() = cm.addPrimaryClipChangedListener(listener)
+    fun stop() = cm.removePrimaryClipChangedListener(listener)
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -177,6 +212,23 @@ private fun DesktopPane(distroId: String, cfg: BootConfig, controls: @Composable
     val ready = remember(changes, jobs["app:xfce"]?.running) { Sessions.hasDesktop(ctx, distroId) }
     val config = LocalConfiguration.current
     fun js(code: String) = web?.evaluateJavascript(code, null)
+    val clip = remember { ClipSync(ctx) { text -> web?.evaluateJavascript("dl.paste(${org.json.JSONObject.quote(text)})", null) } }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        clip.start()
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, ev -> if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME) clip.push() }
+        owner.lifecycle.addObserver(obs)
+        onDispose { clip.stop(); owner.lifecycle.removeObserver(obs) }
+    }
+    // The toolbar floats where the user dragged it last, measured from the top-right corner.
+    val prefs = remember { ctx.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var bar by remember { mutableStateOf(androidx.compose.ui.geometry.Offset(prefs.getFloat("barX", 0f), prefs.getFloat("barY", 0f))) }
+    var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var barSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    fun clampBar(o: androidx.compose.ui.geometry.Offset) = if (area.width == 0) o else androidx.compose.ui.geometry.Offset(
+        o.x.coerceIn(-(area.width - barSize.width).coerceAtLeast(0).toFloat(), 0f),
+        o.y.coerceIn(0f, (area.height - barSize.height).coerceAtLeast(0).toFloat()),
+    )
 
     if (!ready) {
         val distro = remember { Catalog.find(ctx, distroId) }
@@ -243,7 +295,7 @@ private fun DesktopPane(distroId: String, cfg: BootConfig, controls: @Composable
                         this.settings.javaScriptEnabled = true
                         this.settings.domStorageEnabled = true
                         keepScreenOn = true
-                        addJavascriptInterface(ViewerBridge { mods.value = emptySet() }, "DroidLux")
+                        addJavascriptInterface(ViewerBridge({ mods.value = emptySet() }, { clip.push() }, clip), "DroidLux")
                         webViewClient = WebViewClient() // stay inside the app
                         loadUrl(u)
                         isFocusableInTouchMode = true
@@ -253,9 +305,23 @@ private fun DesktopPane(distroId: String, cfg: BootConfig, controls: @Composable
                 },
                 onRelease = { it.destroy(); web = null },
             )
-            // Floating controls; collapse to a dot so nothing covers the desktop.
-            Column(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp), horizontalAlignment = Alignment.End) {
-                Row(Modifier.background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Floating controls: drag the handle to move them anywhere, or collapse them to a dot.
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp).onSizeChanged { area = it; bar = clampBar(bar) }) {
+                Row(
+                    Modifier.align(Alignment.TopEnd)
+                        .offset { IntOffset(bar.x.roundToInt(), bar.y.roundToInt()) }
+                        .onSizeChanged { barSize = it }
+                        .background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.DragIndicator, "Move the toolbar", tint = Color.White.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(start = 6.dp, end = 2.dp).size(28.dp).pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragEnd = { prefs.edit().putFloat("barX", bar.x).putFloat("barY", bar.y).apply() },
+                            ) { change, d -> change.consume(); bar = clampBar(bar + d) }
+                        },
+                    )
                     if (expanded) {
                         IconButton(onClick = { js("dl.keyboard()"); keys = true }) { Icon(Icons.Rounded.Keyboard, "Show keyboard", tint = Color.White) }
                         val trackpad = settings.touchMode == "trackpad"

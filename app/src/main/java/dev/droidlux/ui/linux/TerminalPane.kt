@@ -95,8 +95,8 @@ fun TerminalPane(distroId: String, modifier: Modifier = Modifier) {
                 TerminalView(c, null).apply {
                     setTerminalViewClient(client)
                     client.view = this
+                    setTextSize(px) // creates the renderer; setTypeface needs it
                     setTypeface(Typeface.MONOSPACE)
-                    setTextSize(px)
                     isFocusable = true
                     isFocusableInTouchMode = true
                     keepScreenOn = true

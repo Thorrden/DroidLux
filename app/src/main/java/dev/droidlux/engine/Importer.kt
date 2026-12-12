@@ -60,20 +60,50 @@ object Importer {
 
     /** Null when DroidLux can boot this kind, otherwise why not and what to do instead. */
     fun explain(k: Kind): String? = when (k) {
-        Kind.Tar, Kind.Gzip, Kind.Xz, Kind.Bzip2 -> null
+        Kind.Tar, Kind.Gzip, Kind.Xz, Kind.Bzip2, Kind.Iso, Kind.Squashfs -> null
         Kind.Zstd, Kind.Lz4 -> "This is a ${k.label}. DroidLux can't unpack that compression yet. Recompress it as .tar.gz or .tar.xz."
-        Kind.Iso -> "This is an ISO installer image. An ISO boots a kernel inside a virtual machine, which Android won't let apps do without root. " +
-            "Use the distro's rootfs or \"minimal root filesystem\" download (.tar.gz / .tar.xz) instead."
         Kind.Qcow2, Kind.Vdi, Kind.Vmdk, Kind.Vhd, Kind.Gpt, Kind.Mbr ->
             "This is a ${k.label}. Whole disks need a virtual machine (such as QEMU). DroidLux boots the files inside a system: " +
                 "on a computer, mount the image and pack its root folder with: tar -czpf rootfs.tar.gz -C /mnt/image ."
         Kind.Ext -> "This is a ${k.label}. Android can't mount it without root. On a computer run: " +
             "sudo mount -o loop image.img /mnt && sudo tar -czpf rootfs.tar.gz -C /mnt ."
-        Kind.Squashfs -> "This is a SquashFS image (used inside live ISOs). Unpack it with unsquashfs on a computer and pack the result as .tar.gz."
         Kind.Zip, Kind.SevenZip -> "This is a ${k.label}. Linux systems lose their permissions and links in that format. Use a .tar.gz or .tar.xz rootfs."
         Kind.Deb -> "This is a single software package, not a whole system. Install a system first, then install packages inside it."
         Kind.Elf -> "This is a program, not a Linux system."
         Kind.Unknown -> "DroidLux doesn't recognise this file. It expects a Linux root filesystem archive (.tar, .tar.gz, .tar.xz or .tar.bz2)."
+    }
+
+    private val SAFE_PATH = Regex("[A-Za-z0-9._/+-]+")
+    private val LAYER_WORDS = setOf("filesystem", "minimal", "standard", "ubuntu-server-minimal", "ubuntu-server", "rootfs", "desktopfs", "airootfs", "squashfs")
+
+    /**
+     * The root filesystem image(s) inside a live ISO, lowest layer first, from the ISO's file list. Covers
+     * Debian/Kali (live/), Ubuntu and Mint (casper/, including Ubuntu's stacked layers), Arch (airootfs.sfs),
+     * Manjaro (rootfs.sfs + desktopfs.sfs) and Fedora (LiveOS/squashfs.img).
+     */
+    fun isoLayers(files: List<String>): List<String> = files
+        .filter { SAFE_PATH.matches(it) && (it.endsWith(".squashfs") || it.endsWith(".sfs") || it.endsWith("LiveOS/squashfs.img")) }
+        .filter { f -> f.substringAfterLast('/').substringBeforeLast('.').split('.').all { it in LAYER_WORDS } }
+        .sortedWith(compareBy({ it.substringAfterLast('/').count { c -> c == '.' } }, { if ("desktopfs" in it) 1 else 0 }))
+        .let { l -> l.firstOrNull { it.endsWith("/filesystem.squashfs") }?.let { listOf(it) } ?: l }
+
+    /** Why an ISO without a Linux root filesystem can't boot here; null when [isoLayers] found one. */
+    fun explainIso(files: List<String>): String? {
+        if (isoLayers(files).isNotEmpty()) return null
+        val all = files.joinToString("\n").lowercase()
+        return when {
+            "sources/install.wim" in all || "sources/install.esd" in all || "bootmgr" in all ->
+                "This is a Windows installer. DroidLux runs Linux programs directly on Android's own kernel, so it can't start " +
+                    "Windows: that needs its own kernel inside a virtual machine. Android doesn't give apps hardware virtualisation, " +
+                    "so Windows would have to be fully emulated here, far too slowly to use."
+            "system/library/coreservices" in all || "basesystem.dmg" in all || ".app/contents" in all ->
+                "This is a macOS image. macOS needs its own kernel in a virtual machine, which DroidLux can't provide, and " +
+                    "Apple's licence only allows running it on Apple hardware. It can't be booted here."
+            "boot/kernel/kernel" in all || "bsd.rd" in all || "netbsd" in all ->
+                "This is a BSD system. BSDs have their own kernel, so they need a virtual machine; DroidLux runs Linux systems only."
+            else -> "DroidLux couldn't find a Linux live system inside this ISO (no SquashFS root filesystem). Installer-only ISOs, " +
+                "like netinstall or server installers, don't contain a ready system. Use a live or desktop ISO, or a rootfs archive (.tar.xz)."
+        }
     }
 
     /** ELF e_machine of [f], or null if it isn't an ELF file. */

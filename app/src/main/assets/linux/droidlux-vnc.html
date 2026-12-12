@@ -24,7 +24,9 @@ const rfb = new RFB(document.getElementById('screen'), 'ws://' + location.host +
   { credentials: { password: q.get('pw') } });
 rfb.scaleViewport = true; rfb.resizeSession = false; rfb.focusOnClick = true;
 const msg = document.getElementById('msg');
-rfb.addEventListener('connect', () => { msg.style.display = 'none'; rfb.focus(); });
+rfb.addEventListener('connect', () => { msg.style.display = 'none'; rfb.focus(); window.DroidLux?.onConnected?.(); });
+// Text copied in Linux goes to Android's clipboard; the app sends Android's clipboard in through dl.paste().
+rfb.addEventListener('clipboard', e => window.DroidLux?.onClipboard?.(e.detail.text));
 rfb.addEventListener('disconnect', () => { msg.style.display = 'flex'; msg.textContent = 'Desktop disconnected. Reconnecting…';
   setTimeout(() => location.reload(), 1500); });
 

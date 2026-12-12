@@ -252,3 +252,36 @@ fun LogViewer(file: File, onClose: () -> Unit) {
         }
     }
 }
+
+/**
+ * Asks once, before the first download, that the user accepts fetching systems and programs straight from their own
+ * sources, which neither DroidLux nor the store it came from has checked. Returns a function that runs an action
+ * right away once accepted, or after the user agrees.
+ */
+@Composable
+fun rememberDownloadConsent(): (() -> Unit) -> Unit {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    pending?.let { go ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text("Downloads come from outside DroidLux") },
+            text = {
+                Text(
+                    "DroidLux downloads Linux systems and programs directly from their own servers: system images from " +
+                        "images.linuxcontainers.org and the distributions' mirrors, software from the package repositories of the " +
+                        "system you install it into, and a few programs from their project's own website.\n\n" +
+                        "These files are not built, reviewed or checked by DroidLux or by the app store you got DroidLux from. " +
+                        "System images are checked against their published checksums and packages against their repository's " +
+                        "signatures, but what's inside is up to each source. Only continue if you trust them.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { prefs.edit().putBoolean("downloadConsent", true).apply(); pending = null; go() }) { Text("I understand, continue") }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancel") } },
+        )
+    }
+    return { action -> if (prefs.getBoolean("downloadConsent", false)) action() else pending = action }
+}

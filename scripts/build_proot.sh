@@ -4,7 +4,7 @@
 # talloc and libandroid-shmem are linked in statically, so nothing else is needed at runtime.
 #
 # Usage: ANDROID_NDK_HOME=/path/to/ndk scripts/build_proot.sh
-# Needs: bash, make, readelf (binutils), python3, curl, unzip, tar. Runs on Linux (on Windows, use WSL).
+# Needs: bash, make, gawk, readelf (binutils), python3, curl, unzip, tar. Runs on Linux (on Windows, use WSL).
 # The same steps Termux uses to build its proot package; sources are pinned by SHA-256.
 set -euo pipefail
 

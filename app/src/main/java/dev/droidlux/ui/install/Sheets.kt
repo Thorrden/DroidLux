@@ -48,6 +48,13 @@ import dev.droidlux.ui.components.CheckRow
 import dev.droidlux.ui.components.JobStatus
 import dev.droidlux.ui.components.Logo
 import dev.droidlux.ui.components.SectionTitle
+import dev.droidlux.ui.components.rememberDownloadConsent
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import dev.droidlux.ui.theme.LocalSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,6 +90,8 @@ fun DistroSheet(versions: List<Distro>, onDismiss: () -> Unit, onOpenLinux: (Str
         value = withContext(Dispatchers.IO) { Compat.run(ctx, d) } + if (installed) emptyList() else networkChecks(ctx, settings.wifiOnly)
     }
     val dev = settings.device
+    val consent = rememberDownloadConsent()
+    var kit by remember { mutableStateOf(Catalog.KITS[1]) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(Modifier.padding(horizontal = 24.dp), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -127,16 +136,23 @@ fun DistroSheet(versions: List<Distro>, onDismiss: () -> Unit, onOpenLinux: (Str
                     Button(onClick = { onDismiss(); onOpenLinux(d.id) }, Modifier.fillMaxWidth()) { Text("Boot ${d.name}") }
                 } else {
                     val can = list != null && list.all { it.ok } && job?.running != true
-                    val desktop = remember { Catalog.apps(ctx).firstOrNull { it.id == "xfce" }?.install?.containsKey(d.family) == true }
+                    val apps = remember { Catalog.apps(ctx) }
+                    val desktop = apps.firstOrNull { it.id == "xfce" }?.install?.containsKey(d.family) == true
                     if (desktop) {
-                        Button(onClick = { Installer.install(ctx, d, full = true) }, enabled = can, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (job?.error != null) "Try again: full system" else "Install full system")
+                        SectionTitle("Apps to start with")
+                        Catalog.KITS.forEach { k ->
+                            val kitApps = apps.filter { it.id in k.apps && it.install.containsKey(d.family) }
+                            KitOption(k, kitApps.joinToString { it.name.substringBefore(" (") }, kitApps.sumOf { it.sizeMb }, kit == k) { kit = k }
                         }
-                        Text("${d.name} with the XFCE desktop, about ${(d.minFreeMb + 800) / 100 / 10.0} GB. Boots straight into the desktop.",
+                        val total = d.minFreeMb + 800 + apps.filter { it.id in kit.apps && it.install.containsKey(d.family) }.sumOf { it.sizeMb }
+                        Button(onClick = { consent { Installer.install(ctx, d, full = true, kit = kit.apps) } }, enabled = can, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                            Text(if (job?.error != null) "Try again" else "Install with desktop · about ${"%.1f".format(total / 1000.0)} GB")
+                        }
+                        Text("Boots straight into the XFCE desktop. The apps install in the background; the desktop opens before they finish.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.size(8.dp))
                     }
-                    OutlinedButton(onClick = { Installer.install(ctx, d, full = false) }, enabled = can, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { consent { Installer.install(ctx, d, full = false) } }, enabled = can, modifier = Modifier.fillMaxWidth()) {
                         Text(if (job?.error != null && !desktop) "Try again" else "Install minimal system")
                     }
                     Text("The base system only, opens in a terminal. Add the desktop or other software at any time.",
@@ -156,13 +172,15 @@ fun DistroSheet(versions: List<Distro>, onDismiss: () -> Unit, onOpenLinux: (Str
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun AppSheet(app: LinuxApp, onDismiss: () -> Unit, onInfo: () -> Unit) {
+fun AppSheet(app: LinuxApp, onDismiss: () -> Unit, onInfo: () -> Unit, onOpenLinux: (String) -> Unit) {
     val ctx = LocalContext.current
     val changes by Installer.changes.collectAsState()
     val jobs by Installer.jobs.collectAsState()
     val targets = remember(changes) { Catalog.installed(ctx).filter { app.install.containsKey(it.family) } }
     var target by remember(targets) { mutableStateOf(targets.firstOrNull()) }
     val job = jobs["app:${app.id}"]
+    val consent = rememberDownloadConsent()
+    val have = remember(changes, target) { target?.let { app.id in Installer.installedApps(ctx, it.id) } == true }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,14 +200,41 @@ fun AppSheet(app: LinuxApp, onDismiss: () -> Unit, onInfo: () -> Unit) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     targets.forEach { d -> FilterChip(target == d, { target = d }, label = { Text(d.name) }) }
                 }
-                Button(
-                    onClick = { target?.let { Installer.installApp(ctx, it, app) } },
-                    enabled = target != null && job?.running != true,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (app.sizeMb > 0) "Install · about ${app.sizeMb} MB" else "Install") }
+                if (have && job?.running != true) {
+                    Text(
+                        when (app.runs) {
+                            "desktop" -> "Installed in ${target?.name}. Find it in the desktop's Applications menu."
+                            "browser" -> "Installed in ${target?.name}. Start it from the terminal, then open its address in a browser."
+                            else -> "Installed in ${target?.name}. Run it from the terminal."
+                        } + if (app.notes.isNotBlank()) "\n${app.notes}" else "",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                    )
+                    Button(onClick = { onDismiss(); target?.let { onOpenLinux(it.id) } }, Modifier.fillMaxWidth()) { Text("Open ${target?.name}") }
+                }
+                val label = if (have) "Reinstall" else if (app.sizeMb > 0) "Install · about ${app.sizeMb} MB" else "Install"
+                val go = { target?.let { t -> consent { Installer.installApp(ctx, t, app) } }; Unit }
+                if (have) OutlinedButton(onClick = go, enabled = target != null && job?.running != true, modifier = Modifier.fillMaxWidth()) { Text(label) }
+                else Button(onClick = go, enabled = target != null && job?.running != true, modifier = Modifier.fillMaxWidth()) { Text(label) }
             }
             if (job != null) JobStatus(job)
             OutlinedButton(onClick = onDismiss, Modifier.fillMaxWidth()) { Text("Close") }
+        }
+    }
+}
+
+@Composable
+private fun KitOption(k: dev.droidlux.engine.Kit, names: String, sizeMb: Int, selected: Boolean, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.primary else c.outlineVariant, RoundedCornerShape(20.dp))
+            .selectable(selected, onClick = onClick, role = Role.RadioButton).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected, onClick = null)
+        Column(Modifier.padding(start = 12.dp).weight(1f)) {
+            Text(k.name + if (sizeMb > 0) " · about $sizeMb MB" else "", style = MaterialTheme.typography.titleSmall)
+            Text(if (names.isNotEmpty()) names else k.description, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
     }
 }

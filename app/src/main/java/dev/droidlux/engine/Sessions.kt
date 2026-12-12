@@ -107,6 +107,7 @@ object Sessions {
         for ((asset, dest, exec) in listOf(
             Triple("droidlux-desktop", "usr/local/bin/droidlux-desktop", true),
             Triple("bwrap", "usr/local/bin/bwrap", true),
+            Triple("droidlux-postinstall", "usr/local/bin/droidlux-postinstall", true),
             Triple("droidlux-vnc.html", "usr/local/share/droidlux/vnc.html", false),
         )) {
             val f = File(root, dest)
@@ -197,8 +198,15 @@ object Sessions {
     fun processLimitActive(ctx: android.content.Context): Boolean {
         if (android.os.Build.VERSION.SDK_INT < 31) return false
         if (android.os.Build.VERSION.SDK_INT == 31) return true // Android 12 has no readable switch for it
-        return android.provider.Settings.Global.getString(ctx.contentResolver, "settings_enable_monitor_phantom_procs") != "false"
+        val flag = "settings_enable_monitor_phantom_procs"
+        // adb writes the global setting; the Developer options switch (Android 14+) writes a feature-flag property.
+        android.provider.Settings.Global.getString(ctx.contentResolver, flag)?.let { return it != "false" }
+        return prop("persist.sys.fflag.override.$flag") != "false"
     }
+
+    private fun prop(name: String): String = runCatching {
+        ProcessBuilder("getprop", name).start().inputStream.bufferedReader().use { it.readText().trim() }
+    }.getOrDefault("")
 
     private const val SIGSTOP = 19 // same number on arm64 and x86_64
     private const val SIGCONT = 18

@@ -36,17 +36,18 @@ The application is not a terminal emulator. A full install sets up the distribut
 - 24 distributions with more than 50 versions, including Ubuntu, Debian, Fedora, Arch Linux, Alpine, openSUSE, Linux Mint, Kali, Rocky Linux, AlmaLinux, Void, Gentoo and NixOS.
 - One entry per distribution with a version selector. The newest release is selected by default, and all versions still published by the image server can be chosen and installed side by side.
 - New releases and new distributions published on [images.linuxcontainers.org](https://images.linuxcontainers.org) appear in the application automatically, without an update.
-- A choice between a full system (desktop included) and a minimal system for each install.
-- Support for booting a user's own root filesystem archive (`.tar`, `.tar.gz`, `.tar.xz`, `.tar.bz2`).
+- A choice between a full system (desktop included) and a minimal system for each install, and an app kit to start with: just the desktop, essentials (web browser, document viewer, VLC, text editor, image viewer, archive manager, calculator) or standard apps.
+- Support for booting a user's own root filesystem archive (`.tar`, `.tar.gz`, `.tar.xz`, `.tar.bz2`) or a Linux live `.iso`. DroidLux finds the root filesystem inside the ISO and unpacks it. This needs an installed system to borrow its unpacking tools and an ISO built for the phone's CPU (most ISOs are x86_64). Windows, macOS and BSD ISOs cannot run, because proot shares the Android Linux kernel.
 
 **Installation**
 - A compatibility check before every install: Android version, CPU architecture, memory, free storage, the proot engine and the network.
+- A one-time notice before anything is downloaded from outside DroidLux.
 - Downloads continue in the background while other applications are in use, with progress shown in a notification.
 - Every image is verified against its SHA-256 checksum, test-booted after unpacking and removed again if the test fails.
 - Failed steps are retried automatically. Interrupted downloads resume; package manager errors are repaired by clearing stale locks, refreshing package lists, finishing interrupted installs or switching DNS servers, depending on the error.
 
 **Software**
-- 59 applications ready to install from the Software section, with recipes for apt, apk, pacman, dnf, zypper and xbps. Each has an information page with its website, source code, licence, size and expected performance.
+- 137 applications in 13 categories, including an AI section (Ollama, llama.cpp, Open WebUI, Whisper and more), ready to install from the Software section with search, with recipes for apt, apk, pacman, dnf, zypper and xbps. Each has an information page with its website, source code, licence, size and expected performance.
 - Full control inside the system: any package manager, third-party repositories, downloaded binaries and source builds work as on a regular Linux installation.
 
 **Running**
@@ -54,6 +55,7 @@ The application is not a terminal emulator. A full install sets up the distribut
 - External mice, touchpads and keyboards are read natively: the system cursor, all mouse buttons, smooth scrolling in both directions, and every key as a real press and release, so shortcuts, held keys and Super work.
 - Game controllers drive the desktop: the left stick moves the pointer, the right stick scrolls, A and B click, the D-pad sends arrow keys, X is Enter, Y is Escape, L1 and R1 are Page Up and Page Down, Start opens the menu (Super) and Select is Tab. Linux programs see these as mouse and keyboard input; direct controller access (for example SDL games reading a joystick) needs kernel devices that are not available without root.
 - A terminal with colour support and an extra-keys row.
+- The clipboard is shared between Android and Linux, and the desktop toolbar can be dragged anywhere on the screen.
 - Linux is paused when the application is closed and resumed when it is opened again. It can optionally keep running in the background instead (Settings).
 - Per-system boot settings: start mode, user, shell, start-up command, CPU cores, priority, memory and storage limits, desktop resolution, access to phone storage, DNS, time zone and environment variables.
 

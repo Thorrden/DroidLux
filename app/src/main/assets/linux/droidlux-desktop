@@ -6,6 +6,8 @@ export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-$(id -u)
 # Android 12+ stops apps that run more than about 32 processes, so leave out what a phone doesn't need:
 # the accessibility bus, screen savers and lockers, power and network applets, update checkers.
 export NO_AT_BRIDGE=1 GTK_A11Y=none
+# No kernel sandbox under proot: let Firefox and Chromium start without one.
+export MOZ_FAKE_NO_SANDBOX=1 CHROMIUM_FLAGS="--no-sandbox --test-type"
 mkdir -p "$HOME/.config/autostart"
 for a in xfce4-power-manager xfce4-screensaver light-locker xscreensaver nm-applet blueman polkit-gnome-authentication-agent-1 \
   xfce-polkit update-notifier xiccd geoclue-demo-agent at-spi-dbus-bus print-applet gnome-keyring-pkcs11 gnome-keyring-secrets \

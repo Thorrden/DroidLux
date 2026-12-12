@@ -1,0 +1,7 @@
+* Software page with search, categories and a new AI section; 137 applications.
+* Installed apps now show up in the desktop menu; installs run one at a time.
+* Pick an app kit at install: just the desktop, essentials or standard apps.
+* Clipboard shared between Android and Linux.
+* The desktop toolbar can be dragged anywhere.
+* Live Linux .iso files can be imported.
+* A notice before the first download; fixes for a terminal crash and the background animation.
