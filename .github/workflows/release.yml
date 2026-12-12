@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
+        with: { packages: "platform-tools" } # the default also asks for "tools", which no longer exists
       - name: Build proot from source
         run: |
           sdkmanager --install "ndk;$NDK_VERSION" > /dev/null
