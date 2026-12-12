@@ -22,7 +22,13 @@ The release build is signed only when these environment variables are set. In Gi
 | `DROIDLUX_KEY_ALIAS` | Key alias |
 | `DROIDLUX_KEY_PASSWORD` | Key password |
 
-To create a key:
+To create a key on Windows, run the small window in `scripts/signing-key.ps1`. It creates the key outside the repository, copies each value for the GitHub secrets, and can set up signed local builds:
+
+```powershell
+powershell -STA -ExecutionPolicy Bypass -File scripts\signing-key.ps1
+```
+
+On other systems, use keytool directly:
 
 ```sh
 keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias droidlux
