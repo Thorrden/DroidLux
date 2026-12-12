@@ -78,10 +78,10 @@ Signed builds are published on the [Releases](../../releases) page. Each release
 
 ## Building from source
 
-Requirements: JDK 17 or newer, the Android SDK with platform 37, Python 3 and `curl`.
+Requirements: JDK 17 or newer, the Android SDK with platform 37 and NDK r28c, and a Linux shell (WSL on Windows) with `make`, Python 3, `curl` and `unzip`.
 
 ```sh
-python3 scripts/fetch_proot.py          # downloads and verifies the proot binaries from Termux
+ANDROID_NDK_HOME=/path/to/ndk bash scripts/build_proot.sh   # compiles proot from source (Linux or WSL)
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```

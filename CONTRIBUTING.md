@@ -4,7 +4,7 @@ Thanks for helping! Bug reports, catalog additions and pull requests are all wel
 
 ## Build
 ```
-python scripts/fetch_proot.py     # proot binaries (GPL-2.0, from Termux) into app/src/main/jniLibs
+ANDROID_NDK_HOME=/path/to/ndk bash scripts/build_proot.sh   # builds proot (GPL-2.0) into app/src/main/jniLibs; on Windows run it in WSL
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 JDK 17+ and Android SDK platform 37. Open the folder in Android Studio to work on it there.
@@ -17,7 +17,7 @@ app/src/main/java/dev/droidlux/
   ui/install|manage|settings|linux/   one package per screen
   ui/theme/            settings and colours
 app/src/main/assets/   distros.json, apps.json (the catalog), helper scripts copied into Linux, licence texts
-scripts/               fetch_proot.py, fetch_logos.py, make_icons.py and icon_art.py (launcher icon artwork)
+scripts/               build_proot.sh, signing-key.ps1, fetch_logos.py, make_icons.py and icon_art.py (launcher icon artwork)
 ```
 
 ## Adding a system or a version

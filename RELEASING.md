@@ -52,8 +52,8 @@ Releases made by the workflow in your fork are published in your fork only.
 
 ## F-Droid
 
-`metadata/dev.droidlux.yml` is a draft build recipe for the [fdroiddata](https://gitlab.com/fdroid/fdroiddata) repository. Before submitting it, review these points with the F-Droid maintainers:
+`metadata/dev.droidlux.yml` is the build recipe for the [fdroiddata](https://gitlab.com/fdroid/fdroiddata) repository. F-Droid builds the app from source and signs it with its own key, so the F-Droid version and the GitHub releases cannot update each other. Points the maintainers may raise:
 
-- **proot binaries.** `scripts/fetch_proot.py` downloads prebuilt proot, talloc and libandroid-shmem from Termux's package repository and checks their SHA-256 sums. F-Droid generally requires native code to be built from source, so the recipe may need a step that compiles proot (GPL-2.0, github.com/termux/proot) with the NDK instead.
+- **proot.** Built from source with the NDK by `scripts/build_proot.sh`, from source archives pinned by SHA-256. No prebuilt binaries are used.
 - **JitPack.** The Termux terminal library is fetched from jitpack.io. F-Droid accepts JitPack in some cases, but may ask for the library to be built from source or vendored.
 - **Downloaded code.** The application downloads Linux systems and runs them. This is expected to carry the `NonFreeNet` anti-feature only if a non-free service is required, which is not the case; the image servers are public mirrors of free software.

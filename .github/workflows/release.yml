@@ -6,6 +6,8 @@ on:
     tags: ["v*"]
 permissions:
   contents: write
+env:
+  NDK_VERSION: 28.2.13676358
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -14,33 +16,53 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
-      - run: python3 scripts/fetch_proot.py
+      - name: Build proot from source
+        run: |
+          sdkmanager --install "ndk;$NDK_VERSION" > /dev/null
+          ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" bash scripts/build_proot.sh
       - name: Restore signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.DROIDLUX_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "DROIDLUX_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the signing secrets described in RELEASING.md. Releases are never published unsigned."
+            exit 1
           fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "DROIDLUX_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build
         env:
           DROIDLUX_KEYSTORE_PASSWORD: ${{ secrets.DROIDLUX_KEYSTORE_PASSWORD }}
           DROIDLUX_KEY_ALIAS: ${{ secrets.DROIDLUX_KEY_ALIAS }}
           DROIDLUX_KEY_PASSWORD: ${{ secrets.DROIDLUX_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease :app:assembleDebug
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease -PsplitApks
+          ./gradlew --no-daemon :app:assembleDebug
       - name: Collect APKs
         run: |
           mkdir out
           tag="${GITHUB_REF_NAME}"
-          if [ -n "$DROIDLUX_KEYSTORE" ]; then
-            cp app/build/outputs/apk/release/app-release.apk "out/DroidLux-$tag.apk"
-          else
-            # No signing key in this repository: publish the debug build so the release can still be installed.
-            cp app/build/outputs/apk/debug/app-debug.apk "out/DroidLux-$tag-debug.apk"
-          fi
-          (cd out && sha256sum *.apk > SHA256SUMS)
+          r=app/build/outputs/apk/release
+          cp "$r/app-universal-release.apk" "out/DroidLux-$tag-universal.apk"
+          cp "$r/app-arm64-v8a-release.apk" "out/DroidLux-$tag-arm64-v8a.apk"
+          cp "$r/app-x86_64-release.apk" "out/DroidLux-$tag-x86_64.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "out/DroidLux-$tag-debug.apk"
+          (cd out && sha256sum *.apk > SHA256SUMS.txt)
+          # Release notes: this version's changelog, then which file to pick.
+          code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          {
+            cat "fastlane/metadata/android/en-US/changelogs/$code.txt" 2>/dev/null || true
+            echo
+            echo "### Which file to download"
+            echo "- **arm64-v8a**: almost every Android phone and tablet from the last ten years. Smallest download."
+            echo "- **universal**: works on every supported device, if you are unsure."
+            echo "- **x86_64**: Android emulators, Chromebooks and x86 tablets."
+            echo "- **debug**: for testing and bug reports. Signed with a different key, so it cannot update the other builds and the other builds cannot update it."
+            echo
+            echo "Check a download with \`sha256sum -c SHA256SUMS.txt\`."
+          } > notes.md
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*
+          body_path: notes.md
           generate_release_notes: true

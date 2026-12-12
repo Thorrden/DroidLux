@@ -4,7 +4,7 @@ local.properties
 .idea/
 *.iml
 .kotlin/
-# Fetched by scripts/fetch_proot.py (GPL-2.0 binaries, built by Termux)
+# Built from source by scripts/build_proot.sh (GPL-2.0)
 app/src/main/jniLibs/
 # Signing keys: never commit
 *.jks

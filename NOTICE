@@ -6,12 +6,11 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 This product includes or downloads third-party software under their own licences:
 
 Bundled in the APK
-- proot (Termux build) - GPL-2.0 - https://github.com/termux/proot
-  Binaries are fetched unmodified from the Termux package repository by scripts/fetch_proot.py
-  (packages proot 5.1.107-105, libtalloc, libandroid-shmem). Corresponding source code:
-  https://github.com/termux/proot and https://github.com/termux/termux-packages
-- talloc - LGPL-3.0 - https://talloc.samba.org
-- libandroid-shmem - BSD-3-Clause - https://github.com/termux/libandroid-shmem
+- proot (Termux fork, version 5.1.107.105) - GPL-2.0 - https://github.com/termux/proot
+  Compiled from source by scripts/build_proot.sh, with talloc and libandroid-shmem linked in.
+  The script downloads the exact source archives, pinned by SHA-256, so the build can be repeated.
+- talloc 2.5.0 - LGPL-3.0 - https://talloc.samba.org
+- libandroid-shmem 0.7 - BSD-3-Clause - https://github.com/termux/libandroid-shmem
 - Termux terminal-view and terminal-emulator - Apache-2.0 - https://github.com/termux/termux-app
 - AndroidLiquidGlass (backdrop) by Kyant0 - Apache-2.0 - https://github.com/Kyant0/AndroidLiquidGlass
 - Apache Commons Compress - Apache-2.0 - https://commons.apache.org/proper/commons-compress/

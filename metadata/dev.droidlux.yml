@@ -1,4 +1,5 @@
-# Draft build recipe for fdroiddata (https://gitlab.com/fdroid/fdroiddata). See RELEASING.md before submitting.
+# Build recipe for F-Droid (https://gitlab.com/fdroid/fdroiddata). F-Droid builds DroidLux from source with it,
+# including proot (scripts/build_proot.sh), and signs the result with its own key.
 Categories:
   - System
   - Development
@@ -20,10 +21,11 @@ Builds:
     subdir: app
     sudo:
       - apt-get update
-      - apt-get install -y python3 curl
+      - apt-get install -y make python3 curl unzip
     gradle:
       - yes
-    prebuild: python3 ../scripts/fetch_proot.py
+    prebuild: ANDROID_NDK_HOME=$$NDK$$ bash ../scripts/build_proot.sh
+    ndk: r28c
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags

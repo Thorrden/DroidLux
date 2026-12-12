@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val abis = listOf("arm64-v8a", "x86_64")
+val splitApks = providers.gradleProperty("splitApks").isPresent
+
 android {
     namespace = "dev.droidlux"
     compileSdk = 37
@@ -13,7 +16,17 @@ android {
         targetSdk = 35
         versionCode = 3
         versionName = "0.3.0"
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        if (!splitApks) ndk { abiFilters += abis }
+    }
+
+    // GitHub releases add one APK per ABI next to the universal one (-PsplitApks). F-Droid builds the universal APK.
+    splits {
+        abi {
+            isEnable = splitApks
+            reset()
+            include(*abis.toTypedArray())
+            isUniversalApk = true
+        }
     }
 
     // Release signing comes from the environment, so each fork signs with its own key (see RELEASING.md).
