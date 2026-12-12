@@ -21,7 +21,7 @@ Builds:
     subdir: app
     sudo:
       - apt-get update
-      - apt-get install -y make python3 curl unzip
+      - apt-get install -y binutils make python3 curl unzip
     gradle:
       - yes
     prebuild: ANDROID_NDK_HOME=$$NDK$$ bash ../scripts/build_proot.sh
