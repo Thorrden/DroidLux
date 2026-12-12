@@ -36,7 +36,7 @@ jobs:
           # One password is enough: the key window uses the same one for the file and the key.
           DROIDLUX_KEYSTORE_PASSWORD: ${{ secrets.DROIDLUX_KEYSTORE_PASSWORD || secrets.DROIDLUX_KEY_PASSWORD }}
           DROIDLUX_KEY_ALIAS: ${{ secrets.DROIDLUX_KEY_ALIAS }}
-          DROIDLUX_KEY_PASSWORD: ${{ secrets.DROIDLUX_KEY_PASSWORD }}
+          DROIDLUX_KEY_PASSWORD: ${{ secrets.DROIDLUX_KEY_PASSWORD || secrets.DROIDLUX_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease -PsplitApks
           ./gradlew --no-daemon :app:assembleDebug

@@ -37,7 +37,7 @@ android {
             storeFile = file(keystore)
             storePassword = System.getenv("DROIDLUX_KEYSTORE_PASSWORD")
             keyAlias = System.getenv("DROIDLUX_KEY_ALIAS")
-            keyPassword = System.getenv("DROIDLUX_KEY_PASSWORD")
+            keyPassword = System.getenv("DROIDLUX_KEY_PASSWORD")?.takeIf { it.isNotEmpty() } ?: storePassword
         }
     }
 

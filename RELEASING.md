@@ -18,9 +18,9 @@ The release build is signed only when these environment variables are set. In Gi
 | Secret | Contents |
 | --- | --- |
 | `DROIDLUX_KEYSTORE_BASE64` | The keystore file, base64-encoded (`base64 -w0 release.jks`) |
-| `DROIDLUX_KEYSTORE_PASSWORD` | Keystore password. Optional when it is the same as the key password |
+| `DROIDLUX_KEYSTORE_PASSWORD` | Keystore password |
 | `DROIDLUX_KEY_ALIAS` | Key alias |
-| `DROIDLUX_KEY_PASSWORD` | Key password |
+| `DROIDLUX_KEY_PASSWORD` | Key password. Optional when it is the same as the keystore password |
 
 To create a key on Windows, run the small window in `scripts/signing-key.ps1`. It creates the key outside the repository, copies each value for the GitHub secrets, and can set up signed local builds:
 
