@@ -15,6 +15,11 @@
 </p>
 
 <p align="center">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22dev.droidlux%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FThorrden%2FDroidLux%22%2C%22author%22%3A%22Thorrden%22%2C%22name%22%3A%22DroidLux%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22universal%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D"><img src="docs/badges/obtainium.png" height="54" alt="Get it on Obtainium"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Thorrden/DroidLux?label=GitHub%20release" alt="Latest GitHub release"></a>
+</p>
+
+<p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="22%" alt="Install page">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="22%" alt="System details and version picker">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="22%" alt="Boot settings">
@@ -76,7 +81,11 @@ DroidLux runs Linux user space through [proot](https://github.com/termux/proot),
 
 ## Installation
 
-Signed builds are published on the [Releases](../../releases) page. Each release lists the SHA-256 checksum of its APK. An F-Droid submission is in preparation.
+Signed builds are published on the [Releases](../../releases) page. Each release lists the SHA-256 checksum of its APK.
+
+**With automatic updates:** install [Obtainium](https://github.com/ImranR98/Obtainium), then tap the *Get it on Obtainium* button above on your phone. Or add the app by hand in Obtainium with the source URL `https://github.com/Thorrden/DroidLux` and set *Filter APKs by regular expression* to `universal`. Obtainium then installs DroidLux straight from these GitHub releases and updates it when a new release is published.
+
+The release signing certificate's SHA-256 fingerprint is `99:87:5E:CC:3E:A2:1A:02:FE:0D:5A:6D:4C:AE:F4:8A:5A:D7:F7:46:15:BC:DC:75:71:8E:76:88:D1:27:7E:22`.
 
 ## Building from source
 
