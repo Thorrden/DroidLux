@@ -33,7 +33,8 @@ jobs:
           echo "DROIDLUX_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build
         env:
-          DROIDLUX_KEYSTORE_PASSWORD: ${{ secrets.DROIDLUX_KEYSTORE_PASSWORD }}
+          # One password is enough: the key window uses the same one for the file and the key.
+          DROIDLUX_KEYSTORE_PASSWORD: ${{ secrets.DROIDLUX_KEYSTORE_PASSWORD || secrets.DROIDLUX_KEY_PASSWORD }}
           DROIDLUX_KEY_ALIAS: ${{ secrets.DROIDLUX_KEY_ALIAS }}
           DROIDLUX_KEY_PASSWORD: ${{ secrets.DROIDLUX_KEY_PASSWORD }}
         run: |
