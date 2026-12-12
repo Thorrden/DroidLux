@@ -4,14 +4,14 @@ Categories:
   - Development
 License: Apache-2.0
 AuthorName: Thorrden
-SourceCode: https://github.com/OWNER/DroidLux
-IssueTracker: https://github.com/OWNER/DroidLux/issues
-Changelog: https://github.com/OWNER/DroidLux/blob/HEAD/CHANGELOG.md
+SourceCode: https://github.com/Thorrden/DroidLux
+IssueTracker: https://github.com/Thorrden/DroidLux/issues
+Changelog: https://github.com/Thorrden/DroidLux/blob/HEAD/CHANGELOG.md
 
 AutoName: DroidLux
 
 RepoType: git
-Repo: https://github.com/OWNER/DroidLux.git
+Repo: https://github.com/Thorrden/DroidLux.git
 
 Builds:
   - versionName: 0.3.0
